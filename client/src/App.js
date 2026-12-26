@@ -12,6 +12,7 @@ import UsernamePage from './pages/UsernamePage'
 import MCQGamePage from './pages/MCQGamePage'
 import LeaderboardPage from './pages/LeaderboardPage'
 import ThreatGuide, { guides } from './pages/ThreatGuide'
+import Recovery from './pages/Recovery'
 import RadarPage from './pages/RadarPage'
 import LearnPage from './pages/LearnPage'
 import DigitalArrestScamPage from './pages/DigitalArrestScamPage'
@@ -91,6 +92,7 @@ function App() {
                 element={<UsernamePage setUser={setUser} />}
               />
               <Route element={<RequireLogin status={status} key={currentUser} currentUser={currentUser} />}>
+              <Route path='/recovery' element={<Recovery />} />
               <Route path='/radar' element={<RadarPage />} />
               {guides.map(guide => (
                 <Route key={guide.slug} path={'/learn/' + guide.slug} element={<ThreatGuide guide={guide} />} />
@@ -144,6 +146,7 @@ function App() {
 }
 
 export default App
+
 
 
 

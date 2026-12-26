@@ -174,6 +174,7 @@ export function CallRound({ currentUser }) {
                 {score === 'error' && <button onClick={() => save(step)}>Score not saved. Retry</button>}
                 {score?.best !== undefined && <strong>{score.points}/100 points · Best {score.best} · Total {score.total}</strong>}
               </div>
+              {step === 'approved' && <Link to="/recovery?practice=1">Practise recovery steps ↗</Link>}
               <Link to="/leaderboard">Leaderboard</Link>
               {step !== 'safe' && <button onClick={() => choose('offline')}>Try the request again</button>}
               <button onClick={() => choose('incoming')}>Restart practice</button>
@@ -185,6 +186,7 @@ export function CallRound({ currentUser }) {
     </section>
   )
 }
+
 
 
 

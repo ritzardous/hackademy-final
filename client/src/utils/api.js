@@ -25,6 +25,7 @@ api.interceptors.request.use(config => {
 })
 
 export const userAPI = {
+  recovery: async description => (await api.post('/api/recovery', { description })).data,
   session: async () => (await api.get('/api/session')).data,
   practiceCall: async (username, outcome) => {
     const token = localStorage.getItem('visitorToken_' + username)
@@ -120,4 +121,5 @@ export const gameAPI = {
 }
 
 export default api
+
 

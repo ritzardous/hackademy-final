@@ -44,6 +44,7 @@ app.use(express.urlencoded({ extended: false }))
 
 // Routes
 app.use('/api', userRoutes)
+app.post('/api/recovery', require('./recovery'))
 app.get('/api/radar', require('./radar').radar)
 app.use('/api/game', gameRoutes)
 
@@ -87,4 +88,5 @@ app.listen(PORT, () => {
     `Server running in ${process.env.NODE_ENV} mode on port ${PORT}`.yellow.bold
   )
 })
+
 
