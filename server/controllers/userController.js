@@ -4,6 +4,7 @@ const User = require('../models/User')
 // @route   POST /api/user
 // @access  Public
 const createUser = async (req, res) => {
+  const sessionKey = require('crypto').randomBytes(32).toString('hex')
   try {
     const { username, forceLogin, returningToken } = req.body
 
@@ -54,6 +55,7 @@ const createUser = async (req, res) => {
       }
 
       // Valid returning user
+      existingUser.sessionKey = sessionKey
       existingUser.isActive = true
       await existingUser.save()
 
@@ -62,12 +64,13 @@ const createUser = async (req, res) => {
         message: 'Welcome back!',
         isNew: false,
         token: existingUser.visitorToken,
+        sessionKey,
         data: existingUser,
       })
     }
 
     // Create a simple random token for the newly created user
-    const newToken = Math.random().toString(36).substring(2, 15)
+    const newToken = require('crypto').randomBytes(32).toString('hex')
 
     // Create new user
     const user = await User.create({
@@ -75,6 +78,7 @@ const createUser = async (req, res) => {
       score: 0,
       isActive: true,
       visitorToken: newToken,
+      sessionKey,
     })
 
     res.status(201).json({
@@ -82,6 +86,7 @@ const createUser = async (req, res) => {
       message: 'Account created successfully!',
       isNew: true,
       token: newToken,
+      sessionKey,
       data: user,
     })
   } catch (error) {
@@ -267,6 +272,7 @@ const logoutUser = async (req, res) => {
     const user = await User.findOne({ username: username.toLowerCase() })
 
     if (user) {
+      user.sessionKey = undefined
       user.isActive = false
       await user.save()
     }

@@ -78,7 +78,7 @@ const submitAnswer = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid payload' })
     }
 
-    const session = await GameSession.findById(sessionId);
+    const session = await GameSession.findOne({ _id: sessionId, userId: req.player._id });
     if (!session || session.status !== 'active') {
       return res.status(400).json({ success: false, message: 'Session invalid or already closed' })
     }
@@ -168,7 +168,7 @@ const finishGameSession = async (req, res) => {
   try {
     const { sessionId, isQuit } = req.body;
 
-    const session = await GameSession.findById(sessionId).populate('userId');
+    const session = await GameSession.findOne({ _id: sessionId, userId: req.player._id }).populate('userId');
     if (!session || session.status !== 'active') {
       return res.status(400).json({ success: false, message: 'Session invalid or already closed' })
     }

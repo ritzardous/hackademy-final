@@ -14,7 +14,18 @@ const api = axios.create({
 })
 
 // User API functions
+export function sessionHeaders() {
+  const key = sessionStorage.getItem('sessionKey')
+  return key ? { Authorization: 'Bearer ' + key } : {}
+}
+
+api.interceptors.request.use(config => {
+  Object.assign(config.headers, sessionHeaders())
+  return config
+})
+
 export const userAPI = {
+  session: async () => (await api.get('/api/session')).data,
   practiceCall: async (username, outcome) => {
     const token = localStorage.getItem('visitorToken_' + username)
     const response = await api.post('/api/practice-call', { username, token, outcome })

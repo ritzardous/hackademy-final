@@ -58,6 +58,7 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    sessionKey: { type: String, select: false },
     visitorToken: {
       select: false,
       type: String,

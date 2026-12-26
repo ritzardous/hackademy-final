@@ -12,6 +12,8 @@ const router = express.Router()
 
 // User routes
 router.post('/user', createUser)
+router.use(require('../session'))
+router.get('/session', (req, res) => res.json({ username: req.player.username }))
 router.post('/user/logout', logoutUser)
 router.get('/user/:username', getUserByUsername)
 

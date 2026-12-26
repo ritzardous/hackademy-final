@@ -1,4 +1,5 @@
 import { Play, Pause, RotateCcw } from "lucide-react"
+import { sessionHeaders } from '../utils/api'
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Radio, Phone } from 'lucide-react'
@@ -18,36 +19,47 @@ const format = n => n.toLocaleString('en-IN')
 const colors = ['#e2e3d9', '#e2d9ff', '#bba2fb', '#9164df', '#6234af', '#391968']
 const total = names.reduce((sum, name) => sum + regions[name][0], 0)
 
-function useNews(year) {
+function useNews(year, attempt) {
   const [feed, setFeed] = useState({ stories: [] })
   useEffect(() => {
-    setFeed({ stories: [] })
+    setFeed(previous => previous.year === year ? previous : { stories: [], year })
     const controller = new AbortController()
+    let timer
+    let busy = false
+    let failures = 0
     async function update() {
-      if (document.hidden) return
+      if (document.hidden || busy || controller.signal.aborted) return
+      busy = true
+      clearTimeout(timer)
       try {
         const base = process.env.NODE_ENV === 'production' ? process.env.REACT_APP_BACKEND_URL || '' : 'http://localhost:5000'
-        const response = await fetch(base + '/api/radar' + (year ? '?year=' + year : ''), { signal: controller.signal })
+        const response = await fetch(base + '/api/radar' + (year ? '?year=' + year : ''), { signal: controller.signal, headers: sessionHeaders() })
         if (!response.ok) throw new Error()
         const data = await response.json()
         const stories = data.stories.filter(item => year || item.date >= Date.now() - 14 * 86400000).map(item => ({
           ...item, places: matches.filter(([, pattern]) => pattern.test(item.title)).map(([name]) => name)
         }))
+        failures = 0
         if (!controller.signal.aborted) setFeed({ ...data, stories, year })
       } catch {
+        failures += 1
         if (!controller.signal.aborted) setFeed(previous => ({ ...previous, stories: previous.stories.filter(item => year || item.date >= Date.now() - 14 * 86400000), stale: true }))
+      } finally {
+        busy = false
+        if (!controller.signal.aborted) {
+          timer = setTimeout(update, failures ? Math.min(60000, 5000 * 2 ** (failures - 1)) : 600000)
+        }
       }
     }
     update()
-    const timer = setInterval(update, 600000)
     document.addEventListener('visibilitychange', update)
     return () => {
       controller.abort()
-      clearInterval(timer)
+      clearTimeout(timer)
       document.removeEventListener('visibilitychange', update)
     }
-  }, [year])
-  return feed.year === year || feed.stale ? feed : { stories: [] }
+  }, [year, attempt])
+  return feed.year === year ? feed : { stories: [] }
 }
 
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
@@ -57,8 +69,12 @@ export default function RadarPage() {
   const [playing, setPlaying] = useState(false)
   const [replay, setReplay] = useState(false)
   const [year, setYear] = useState(() => new Date().getFullYear())
-  const feed = useNews(year)
-  const live = useNews('')
+  const [attempt, retry] = useState(0)
+  const archive = useNews(year, attempt)
+  const live = useNews('', attempt)
+  const recent = live.stories.filter(item => !item.security && new Date(item.date).getUTCFullYear() === year)
+  const fallback = archive.stale && !archive.checked && recent.length > 0
+  const feed = fallback ? { ...live, stories: recent } : archive
   useEffect(() => {
     if (!playing || !feed.checked) return
     const timer = setTimeout(() => {
@@ -144,10 +160,13 @@ export default function RadarPage() {
           <a href="https://mha.gov.in/MHA1/Par2017/pdfs/par2025-pdfs/RS12032025/1517.pdf#page=7">Ministry of Home Affairs · Annexure <ArrowUpRight size={16}/></a>
           <button onClick={() => { setOfficial(false); changeYear(year) }}>Explore news coverage</button>
         </> : <>
+          {(status.stale || (fallback && !security)) && <button onClick={() => retry(n => n + 1)}>
+            {fallback && !security ? 'Showing recent headlines only · Retry archive' : 'Retry feed'}
+          </button>}
           <small role="status">{status.stale ? 'Feed delayed' : status.checked ? 'Updated ' + new Date(status.checked).toLocaleTimeString('en-IN') : 'Checking feeds…'}{status.available < status.channels && ' · Partial coverage'}</small>
           <div className={s.metrics}>
-            <div><b>{security ? alerts.length : stories.length}</b> Headlines</div>
-            <div><b>{new Set((security ? alerts : stories).map(item => item.source)).size}</b> Sources</div>
+            <div><b>{status.checked ? security ? alerts.length : stories.length : '—'}</b> Headlines</div>
+            <div><b>{status.checked ? new Set((security ? alerts : stories).map(item => item.source)).size : '—'}</b> Sources</div>
           </div>
           <p>{security ? 'Latest global alerts · Last 14 days. Alerts are excluded from the map.' : 'Map shows sampled news mentions by region, not individual attacks.'}</p>
           {status.checked && !(security ? alerts : stories).length && <p>No matching headlines in this period. This area may still have scams.</p>}

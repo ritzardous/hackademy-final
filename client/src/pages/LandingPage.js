@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, ArrowUpRight, ArrowDown, Shield, ShieldCheck, Terminal, Target, AlertTriangle, Heart, Check, X, Gamepad2, Pause, Play, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ArrowDown, Shield, ShieldCheck, Terminal, Target, AlertTriangle, Heart, Check, Gamepad2, Pause, Play, Sparkles } from 'lucide-react'
 import CyberScene from '../components/CyberScene'
 import styles from '../styles/LandingPage.module.css'
 
@@ -37,7 +37,7 @@ export default function LandingPage() {
   const root = useRef(null)
   const protocol = useRef(null)
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [answer, setAnswer] = useState(null)
+
   const [step, setStep] = useState(0)
 
   useEffect(() => {
@@ -123,7 +123,7 @@ export default function LandingPage() {
       <div className={styles.simulationIntro} data-reveal><h2 id="simulation-title">Get scammed here.<br /><span>Not out there.</span></h2><p>We simulate real-world attacks in a safe sandbox environment so you know exactly what to do when it happens for real.</p><div className={styles.simulationBenefits}><span><Check size={18} /> Real-world scenarios</span><span><Check size={18} /> Instant explanations</span><span><Check size={18} /> Mistakes encouraged</span></div><MagneticLink to="/practice-call" className={styles.primaryBtn}>Try a practice call <Gamepad2 size={21} /></MagneticLink></div>
       <div className={styles.demoWindow} data-reveal>
         <div className={styles.demoHeader}><span><Terminal size={18} /> Try a threat simulation</span></div>
-        <div className={styles.demoBody}><div className={styles.messageSender}><CyberArtwork kind="bank" className={styles.senderAvatar} /><div><strong>“Your bank”</strong><small>Example SMS</small></div><AlertTriangle size={22} /></div><p className={styles.message}>Dear customer, your account will be blocked in 2 hours. Update your KYC immediately:</p><span className={styles.fakeLink}>https://bank-kyc-verify.example</span><p className={styles.demoQuestion}>Trust it or bust it?</p><div className={styles.answerButtons}><button onClick={() => setAnswer('safe')} aria-pressed={answer === 'safe'} disabled={answer !== null}><Check size={19} /> Looks safe</button><button onClick={() => setAnswer('scam')} aria-pressed={answer === 'scam'} disabled={answer !== null}><X size={19} /> It’s a scam</button></div><div className={`${styles.demoFeedback} ${answer ? styles.answered : ''}`} aria-live="polite">{answer ? <><strong>{answer === 'scam' ? 'Great catch. Human firewall activated.' : 'That’s the trap. Now you know.'}</strong><p>Urgency + an unfamiliar link = red flags. Open your bank’s official app to check.</p><button onClick={() => setAnswer(null)}>Try again <ArrowRight size={17} /></button></> : <span>No sign-up needed. Pick an answer to try it.</span>}</div></div>
+        <div className={styles.demoBody}><div className={styles.messageSender}><CyberArtwork kind="bank" className={styles.senderAvatar} /><div><strong>“Your bank”</strong><small>Example SMS</small></div><AlertTriangle size={22} /></div><p className={styles.message}>Dear customer, your account will be blocked in 2 hours. Update your KYC immediately:</p><span className={styles.fakeLink}>https://bank-kyc-verify.example</span><p className={styles.demoQuestion}>Trust it or bust it?</p><Link className={styles.primaryBtn} to="/phishing-game">Try the phishing simulator <ArrowRight size={17} /></Link></div>
       </div>
     </section>
 
@@ -141,4 +141,5 @@ export default function LandingPage() {
     <footer className={styles.footer}><Link to="/" className={styles.footerLogo}><Shield size={22} /> hackademy<span aria-hidden="true">✳</span></Link><span>The modern survival guide for the internet.</span><div><Link to="/learn">Learn</Link><Link to="/games">Play</Link><a href="https://github.com/RiteshJha912" target="_blank" rel="noopener noreferrer">Made with <Heart size={12} /> by Ritzardous <ArrowUpRight size={13} /></a></div></footer>
   </div>
 }
+
 

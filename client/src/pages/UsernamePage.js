@@ -69,6 +69,7 @@ const UsernamePage = ({ setUser }) => {
       const response = await userAPI.createUser(normalizedUsername, force, storedToken)
 
       if (response.success) {
+        sessionStorage.setItem('sessionKey', response.sessionKey)
         setUser(response.data.username, response.token)
         navigate(from, { replace: true })
       } else {

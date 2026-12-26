@@ -1,10 +1,11 @@
+import { userAPI } from './utils/api'
 import PracticeCall from './pages/PracticeCall'
 import React, { useState, useEffect } from 'react'
 import {
   BrowserRouter as Router,
   Routes,
   Route,
-  useLocation,
+  useLocation, Navigate, Outlet,
 } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
 import UsernamePage from './pages/UsernamePage'
@@ -35,6 +36,26 @@ function ScrollToTop() {
   return null
 }
 
+function RequireLogin({ currentUser }) {
+  const location = useLocation()
+  const [status, setStatus] = useState('checking')
+  useEffect(() => {
+    if (!currentUser) return
+    let active = true
+    userAPI.session().then(data => {
+      if (active) setStatus(data.username === currentUser ? 'ready' : 'login')
+    }).catch(error => {
+      if (active) setStatus(error.response?.status === 401 ? 'login' : 'offline')
+    })
+    return () => { active = false }
+  }, [currentUser])
+  if (!currentUser || status === 'login') {
+    return <Navigate replace to="/username" state={{ from: location.pathname + location.search + location.hash }} />
+  }
+  if (status === 'offline') return <button onClick={() => window.location.reload()}>Unable to verify login. Retry</button>
+  return status === 'ready' ? <Outlet /> : <p role="status">Checking login…</p>
+}
+
 function App() {
   // sessionStorage = clears when browser closes (fixes persistent login)
   // visitorToken stays in localStorage so returning users can reclaim their handle
@@ -51,31 +72,9 @@ function App() {
       }
     } else {
       sessionStorage.removeItem('currentUser')
+      sessionStorage.removeItem('sessionKey')
     }
   }
-
-  // Gracefully log the user out when they close the browser tab
-  useEffect(() => {
-    const handleUnload = () => {
-      if (currentUser) {
-        const backendUrl =
-          process.env.NODE_ENV === 'production'
-            ? process.env.REACT_APP_BACKEND_URL
-            : 'http://localhost:5000'
-
-        fetch(`${backendUrl}/api/user/logout`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: currentUser }),
-          keepalive: true, // Crucial for unload events
-        }).catch(() => {})
-      }
-    }
-
-    window.addEventListener('beforeunload', handleUnload)
-
-    return () => window.removeEventListener('beforeunload', handleUnload)
-  }, [currentUser])
 
   return (
     <Router>
@@ -85,15 +84,16 @@ function App() {
           <div className={styles.pageContainer}>
             <ScrollToTop />
             <Routes>
-              <Route path='/radar' element={<RadarPage />} />
-              {guides.map(guide => (
-                <Route key={guide.slug} path={'/learn/' + guide.slug} element={<ThreatGuide guide={guide} />} />
-              ))}<Route path="/practice-call" element={<PracticeCall currentUser={currentUser} />} />
               <Route path='/' element={<LandingPage />} />
               <Route
                 path='/username'
                 element={<UsernamePage setUser={setUser} />}
               />
+              <Route element={<RequireLogin key={currentUser} currentUser={currentUser} />}>
+              <Route path='/radar' element={<RadarPage />} />
+              {guides.map(guide => (
+                <Route key={guide.slug} path={'/learn/' + guide.slug} element={<ThreatGuide guide={guide} />} />
+              ))}<Route path="/practice-call" element={<PracticeCall currentUser={currentUser} />} />
               <Route
                 path='/games'
                 element={<GamesHubPage currentUser={currentUser} />}
@@ -132,6 +132,8 @@ function App() {
                 path='/learn/whatsapp-stock-scam'
                 element={<WhatsAppStockScamPage />}
               />
+              </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
         </main>
