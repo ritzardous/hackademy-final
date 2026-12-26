@@ -62,3 +62,10 @@
 .example img { display: block; max-width: 100%; max-height: 620px; margin: auto; height: auto; border: var(--border); box-shadow: 4px 4px var(--ink); }
 .example figcaption { margin-top: 16px; font-size: 16px; line-height: 1.55; color: var(--muted); }
 .example figcaption a { color: var(--ink); font-weight: 700; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .contents nav a { transition:padding-left .18s, background-color .2s, border-color .2s; }
+  .contents nav a[aria-current] { padding-left:16px; }
+  .backLink svg { transition:translate .2s; }
+  .backLink:hover svg { translate:-4px 0; }
+}

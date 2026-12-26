@@ -67,3 +67,10 @@
   .started .actions { padding-top: 8px; gap: 8px; }
   .started .screen .live { margin-bottom: 4px; }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .screen > div[aria-live], .receipt, .notice { animation: reveal .24s ease-out; }
+  .ring svg { animation: ring .55s ease-in-out 2; }
+  @keyframes reveal { from { opacity:0; translate:0 5px; } }
+  @keyframes ring { 25% { rotate:-10deg; } 75% { rotate:10deg; } }
+}

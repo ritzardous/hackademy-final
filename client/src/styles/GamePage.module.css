@@ -66,3 +66,10 @@
 .errorState h2 { font-size: 30px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 700px) { .gamePage { padding: 28px 6% 45px; } .gameContainer, .resultContainer { padding: 22px 18px; box-shadow: 4px 4px 0 var(--ink); } .optionsContainer { grid-template-columns: 1fr; gap: 15px; } .questionContainer, .scenarioContainer { padding: 20px; } .questionText, .scenarioTitle { font-size: 24px; } .messageHeader { padding: 15px; } .messageBody { padding: 19px; font-size: 15px; } .optionButton { padding: 15px; min-height: 62px; } .linkOption { padding: 15px; font-size: 13px; } .feedbackPanel { padding: 19px; } .feedbackText { font-size: 15px; } .nextButton { width: 100%; } .resultContainer h2 { font-size: 30px; } .scoreDisplay { padding: 20px; } .resultActions { flex-direction: column; } .progressInfo { font-size: 14px; gap: 12px; } .completionNote { align-items: flex-start; text-align: left; } }
+
+@media (prefers-reduced-motion:no-preference) {
+  .feedbackPanel,.resultContainer { animation: feedbackIn .26s ease-out; }
+  .correctOption,.incorrectOption { animation: settleChoice .22s ease-out; }
+  @keyframes feedbackIn { from { opacity:0; translate:0 7px; } }
+  @keyframes settleChoice { 50% { scale:.99; } }
+}

@@ -32,3 +32,17 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 700px) { :global(:root) { --nav-height: 72px; } .container { padding: 20px; } .dialogPanel { padding: 24px; } }
 @media (prefers-reduced-motion: reduce) { :global(*), :global(*::before), :global(*::after) { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* Press feedback uses a separate scale so existing hard-shadow offsets still work. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(button:enabled:active), :global(a:active) { scale: .985; }
+  :global(input[type="checkbox"]:checked) { animation: tick .22s ease-out; }
+  :global(details[open] > summary) { animation: tick .2s ease-out; }
+  @keyframes tick { 0% { scale:.94 } 60% { scale:1.025 } 100% { scale:1 } }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .dialogBackdrop { animation:dimIn .15s ease-out; }
+  .dialogPanel { animation:openDialog .2s cubic-bezier(.2,.85,.3,1); }
+  @keyframes dimIn { from { opacity:0; } }
+  @keyframes openDialog { from { scale:.97; translate:0 6px; } }
+}

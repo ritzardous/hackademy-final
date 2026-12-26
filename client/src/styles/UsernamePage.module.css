@@ -39,3 +39,8 @@
 @media (max-width: 700px) { .usernamePage { grid-template-columns: 1fr; gap: 30px; padding: 35px 6% 48px; } .welcomeIcon { width: 60px; height: 60px; margin-bottom: 20px; } .welcomeIcon svg { width: 32px; } .welcome h1 { font-size: 42px; max-width: 440px; margin-bottom: 14px; } .welcome > p { font-size: 15px; } .perks { flex-direction: row; flex-wrap: wrap; gap: 10px 18px; margin-top: 16px; } .perks span { font-size: 13px; } .formHeader { padding: 24px 22px 0; } .formHeader h2 { font-size: 28px; } .usernameForm { padding: 22px; } }
 
 .welcomeIcon { width: 112px; height: 100px; border: 0; background: transparent; box-shadow: none; transform: none; } .welcomeIcon svg { width: 112px; height: 100px; } @media (max-width: 700px) { .welcomeIcon { width: 88px; height: 78px; } .welcomeIcon svg { width: 88px; height: 78px; } }
+@media (prefers-reduced-motion:no-preference) {
+  .primaryButton:enabled .icon { transition:translate .2s; }
+  .primaryButton:enabled:is(:hover,:focus-visible) .icon { translate:3px 0; }
+  .inputWrapper:focus-within { transition:box-shadow .2s; box-shadow:4px 4px 0 var(--purple); }
+}

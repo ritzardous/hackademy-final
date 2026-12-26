@@ -76,3 +76,16 @@
 .routes a:hover { background:var(--lime); }
 .script { white-space:pre-line; border-left:5px solid var(--purple); padding:14px; background:var(--paper); }
 @media print { .routes a[href^="mailto"],.contacts .actions { display:none; } }
+
+@media (prefers-reduced-motion:no-preference) {
+  .card > h2,.card article,.page [role="status"] { animation: revealStep .25s ease-out both; }
+  .options button { transition:background-color .18s, box-shadow .16s; }
+  .options button[aria-pressed=true] svg:last-child { animation: stamp .23s ease-out; }
+  .page article { transition:background-color .24s; }
+  .page progress::-webkit-progress-value { transition:width .32s ease-out; }
+  .page .primary:disabled svg:first-child { animation: blinkAction 1s ease-in-out 3; }
+  @keyframes blinkAction { 50% { opacity:.4; } }
+  @keyframes revealStep { from { opacity:0; translate:0 5px; } to { opacity:1; translate:0 0; } }
+  @keyframes stamp { from { scale:.6; rotate:-15deg; } 70% { scale:1.15; } }
+}
+.page article:has(input:checked) { background:#eff6de; }

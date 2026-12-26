@@ -140,3 +140,7 @@ a.moduleCard:hover .moduleIcon svg { transform: rotate(-12deg) scale(1.1); }
 @media (prefers-reduced-motion: reduce) { .progressTrack span { transform: scaleX(1); } }
 
 .moduleIcon { height: 96px; margin: 4px 0 18px; } .moduleIcon > svg { width: 96px; height: 96px; } .senderAvatar { width: 52px; height: 52px; padding: 0; border: 0; background: transparent; flex-shrink: 0; }
+@media (prefers-reduced-motion:no-preference) {
+  .cardTop svg { transition:translate .2s ease-out; }
+  .moduleCard:is(:hover,:focus-visible) .cardTop svg { translate:3px -3px; }
+}

@@ -22,3 +22,9 @@
 @media (max-width: 700px) { .hubPage { padding: 35px 6% 48px; } .hubHeader p { font-size: 15px; } .gameTitle { font-size: 27px; } .refresherContainer { padding: 24px; } }
 
 .iconWrapper { width: 108px; height: 100px; border: 0; background: transparent; transform: none; margin-bottom: 20px; } .gameIcon { width: 104px; height: 104px; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .iconWrapper, .playButtonIcon { transition:rotate .25s, translate .2s; }
+  .gameCard:is(:hover,:focus-visible) .iconWrapper { rotate:5deg; }
+  .gameCard:is(:hover,:focus-visible) .playButtonIcon { translate:4px 0; }
+}

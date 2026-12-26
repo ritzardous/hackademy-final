@@ -26,3 +26,8 @@
 .loading span { width:34px; height:34px; border:4px solid #ded9ef; border-top-color:#73559f; border-radius:50%; animation:turn .85s linear infinite; }
 @keyframes turn { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .loading span { animation:none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pageContainer > :first-child:not(.loading) { animation: enterPage .24s ease-out; }
+  @keyframes enterPage { from { opacity:.6; translate:0 5px; } to { opacity:1; translate:0 0; } }
+}

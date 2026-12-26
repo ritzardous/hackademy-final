@@ -24,3 +24,16 @@
   .navInner { gap: 10px; padding-inline: 2%; }
 }
 .navInner > .start { margin-left: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .links svg { transition: translate .18s ease-out, color .18s; }
+  .links a:is(:hover,:focus-visible) svg { translate:2px -2px; color:currentColor; }
+  .logo > span { transition:rotate .35s ease-out; }
+  .logo:hover > span { rotate:45deg; }
+  .links .activeLink { animation: underlineIn .24s ease-out; }
+  @keyframes underlineIn { from { border-bottom-color:transparent; } }
+  @media (max-width:700px) {
+    .menuOpen { animation: revealMenu .2s ease-out; }
+    @keyframes revealMenu { from { opacity:0; translate:0 -6px; } }
+  }
+}
