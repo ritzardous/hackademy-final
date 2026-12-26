@@ -24,3 +24,6 @@ test('threats take priority and identity exposure stays separate from payments',
   expect(plan.flat().join(' ')).toContain('myAadhaar')
   expect(plan.flat().join(' ')).not.toContain('1930')
 })
+test('authority threats include independent verification', () => {
+  expect(planFor(['threat','aadhaar'],'other','unknown',false,'other','authority').flat().join(' ')).toContain('local station')
+})

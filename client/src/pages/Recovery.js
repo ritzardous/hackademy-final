@@ -5,7 +5,7 @@ import { userAPI } from '../utils/api'
 import s from './Recovery.module.css'
 
 const steps = {
-  device: ['Disconnect the affected device from Wi-Fi and mobile data. Use another trusted phone for calls and account changes.', 'Get help removing the suspicious app and checking its permissions before using banking apps again.'],
+  device: ['End screen sharing and hang up. Switch off Wi-Fi and mobile data. Use a different trusted phone for your bank and reports. Do not open payment apps while someone can see the screen.', 'If you installed an app, note its name and check Accessibility, notification access and device administrator permissions. Get trusted help removing unfamiliar access. If you only shared a screen, check which codes or accounts were visible and secure them from another device.'],
   bank: ['Contact your bank using the number printed on your card or inside its official app. Ask it to secure the affected payment methods and check recent transfers.'],
   money: ['Call 1930 immediately in India to report financial cyber fraud. Keep the transaction reference and the acknowledgement number.', 'Complete your report at cybercrime.gov.in. Keep copies of receipts and messages.'],
   password: ['From a trusted device, change the affected password and any reused passwords. Secure your email first if it was affected.', 'Sign out unfamiliar devices, check recovery details and turn on two-step verification.'],
@@ -38,7 +38,8 @@ export default function Recovery() {
   const [email, setEmail] = useState(false)
   const [more, expand] = useState(false)
   const [payment, setPayment] = useState('other')
-  const tasks = planFor(risks, account, access, email, payment)
+  const [pressure, setPressure] = useState('unknown')
+  const tasks = planFor(risks, account, access, email, payment, pressure)
   const financial = risks.includes('money') || risks.includes('bank')
   const login = risks.includes('password')
   const busy = stage === 'loading'
@@ -52,6 +53,7 @@ export default function Recovery() {
     notify('')
 
     expand(false)
+    setPressure('unknown')
     setPayment('other')
     setAccount('other')
     setAccess('unknown')
@@ -64,6 +66,7 @@ export default function Recovery() {
     try {
       const data = await userAPI.recovery(clean)
 
+      setPressure(data.pressure)
       setPayment(data.channel)
       setAccount(data.account || 'other')
       setAccess(data.access || 'unknown')
@@ -139,6 +142,7 @@ export default function Recovery() {
           <button className={s.primary} onClick={() => show('plan')}>{risks.length ? 'See my recovery plan' : 'Only a message or link? See next steps'} <ArrowRight size={18}/></button>
         </> : <>
           <h2>{practice ? 'Practice only · Simulated payment' : 'Your recovery plan'}</h2>
+          {financial && !practice && <p>For your complaint: “I noticed [amount] at [time] via {payment === 'upi' ? 'UPI' : payment === 'card' ? 'card' : '[payment method]'}. {risks.includes('device') ? 'There was possible remote access. ' : ''}My transaction reference is [reference]. Please record the incident and give me a complaint ID.”</p>}
           <strong>{done.length} of {tasks.length} actions checked</strong>
           <progress max={tasks.length} value={done.length}/>
           {tasks.map(([title,detail,url],i) => <article key={title}>
@@ -175,7 +179,7 @@ const services = {
   other: { name: 'Another account', help: 'Open the original app yourself and choose Forgot password. If the recovery address changed, use the provider’s compromised account help page.' }
 }
 
-export function planFor(risks, account = 'other', access = 'unknown', email = false, channel = '') {
+export function planFor(risks, account = 'other', access = 'unknown', email = false, channel = '', pressure = 'unknown') {
   const has = key => risks.includes(key)
   const tasks = []
   const service = services[account] || services.other
@@ -184,8 +188,8 @@ export function planFor(risks, account = 'other', access = 'unknown', email = fa
   if (has('bank') || has('money')) tasks.push(['Secure your payment methods now', steps.bank[0]])
   if (has('money')) {
     tasks.push(['Report the transfer immediately', steps.money[0]], ['File your complaint online', steps.money[1], 'https://cybercrime.gov.in/'])
-    if (channel === 'upi') tasks.push(['Find the UPI reference', 'Open the transaction in your own payment app. Save the transaction ID, time, amount and recipient for your bank.'])
-    if (channel === 'card') tasks.push(['Identify the card charge', 'Note the merchant, time and amount. Ask your card issuer how to dispute the charge.'])
+    if (channel === 'upi') tasks.push(['Find the UPI reference', 'On a safe device, open payment history and select the debit. Save the UPI reference, recipient ID, amount and time. Use Help on that transaction to report fraud. If you approved a payment believing it was a refund, say exactly that to the bank.'])
+    if (channel === 'card') tasks.push(['Identify the card charge', 'Use the issuer’s official app to block the affected card. Record the merchant, time and amount. Ask the issuer to open a dispute and confirm the deadline and reference number.'])
   }
   if (has('phone') || has('sim')) {
     tasks.push(['Secure your mobile number', 'Call your operator from another phone using its official contact details. Ask it to check for an unauthorised SIM replacement, suspend the affected SIM and arrange a replacement.'])
@@ -194,18 +198,21 @@ export function planFor(risks, account = 'other', access = 'unknown', email = fa
   if (has('phone')) tasks.push(['Lock the missing phone', 'From another trusted device, use Google Find Hub or Apple Find My to mark the phone as lost. Avoid confronting anyone at the location.'],
     ['Report the missing handset', 'File a police report. Keep a copy, the phone’s IMEI from its box or invoice and your replacement SIM ready. Choose Block Lost Mobile on Sanchar Saathi.', 'https://www.sancharsaathi.gov.in/'])
   if (has('threat')) tasks.push(['Keep a record of the threats', 'Save sender handles, dates, demands and message links privately. Avoid copying or forwarding intimate images. Report the account to the platform and, if safe, block it.', 'https://cybercrime.gov.in/'])
+  if (has('threat') && pressure === 'authority') tasks.push(['Verify the claimed police contact', 'Police do not place you under digital arrest by video. Contact your local station independently. Keep the claimed station, officer name, call time and demands for your complaint.', 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2020570'])
   if (has('password')) {
     if (email && account !== 'google') tasks.push(['Secure your inbox first', 'Use a trusted device. Change your email password, check recovery numbers and remove unfamiliar forwarding rules. If locked out, start with your email provider’s recovery page.'])
     if (access !== 'retained') tasks.push(['Recover access to ' + service.name, service.help, service.url])
     if (account !== 'whatsapp') tasks.push(['Replace the exposed password', 'Once signed in, set a unique password from the official app. Change it anywhere else you reused it. Never send a reset code to a helper.'])
     tasks.push(['Check who still has access', 'Review signed-in devices and sign out sessions you do not recognise. Check your recovery phone and email. Turn on two-step verification.'])
-    if (account === 'instagram') tasks.push(['Check for messages sent in your name', 'Review sent chats, profile changes and posts. Warn friends through another channel. Save evidence before removing unfamiliar activity.'])
+    if (account === 'whatsapp') tasks.push(['Review WhatsApp linked devices', 'On Android open the three-dot menu, or on iPhone open Settings. Tap Linked devices, log out unfamiliar sessions and warn group admins about requests sent in your name.'])
+    if (account === 'instagram') tasks.push(['Review Instagram access', 'Open Accounts Centre → Password and security → Where you’re logged in. Select Instagram and remove unknown sessions. Check Personal details → Contact info for changes to your email or phone.'], ['Check for messages sent in your name', 'Review sent chats, profile changes and posts. Warn friends through another channel. Save evidence before removing unfamiliar activity.'])
     if (account === 'google') tasks.push(['Check Gmail settings', 'Review forwarding, filters and delegated access. Remove rules you did not create that redirect or hide incoming mail.', 'https://support.google.com/accounts/answer/6294825'])
   }
   if (has('aadhaar')) tasks.push(['Check Aadhaar activity', 'Open myAadhaar and review Authentication History. If you suspect biometric misuse, consider locking biometrics. This affects fingerprint, iris and face checks. Call UIDAI on 1947 for help.', 'https://myaadhaar.uidai.gov.in/'])
   if (has('identity') || has('aadhaar')) tasks.push(['Check for unfamiliar mobile connections', 'Use Know Mobile Connections in Your Name on Sanchar Saathi. Flag numbers you never requested and keep the report ID.', 'https://www.sancharsaathi.gov.in/'],
     ['Document identity misuse', 'Record which documents you shared and when. If you see a loan or account you never opened, dispute it directly with the institution and report the misuse.', 'https://cybercrime.gov.in/'])
   if (has('device') && !has('phone')) tasks.push(['Check the device before reconnecting', steps.device[1]])
+  if (!risks.length) tasks.push(['Check what the link changed', 'If you only opened a page, close it and check Downloads for unexpected files. If you entered login details, installed anything or approved a payment, edit your answers now to get those steps.'])
   if (!risks.length) tasks.push(['Verify the request', steps.message[0]], ['Keep a record', steps.message[1]])
   tasks.push(['Keep evidence and watch for follow-ups', 'Save screenshots, dates and complaint references privately. Ignore anyone demanding a fee or a verification code to recover your account or money.'])
   return tasks
