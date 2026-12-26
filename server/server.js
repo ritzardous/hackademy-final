@@ -43,6 +43,7 @@ app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: false }))
 
 // Routes
+app.get('/api/radar', require('./radar').radar)
 app.use('/api', userRoutes)
 app.use('/api/game', gameRoutes)
 
@@ -86,3 +87,4 @@ app.listen(PORT, () => {
     `Server running in ${process.env.NODE_ENV} mode on port ${PORT}`.yellow.bold
   )
 })
+

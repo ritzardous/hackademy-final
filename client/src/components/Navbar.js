@@ -33,6 +33,7 @@ export default function Navbar({ currentUser, setUser }) {
         <div className={styles.links}>
           <NavLink to="/learn" className={navClass}>Learn <ArrowUpRight size={15} aria-hidden="true" /></NavLink>
           <NavLink to="/games" className={navClass}>Play <ArrowUpRight size={15} aria-hidden="true" /></NavLink>
+          <NavLink to="/radar" className={navClass}>Radar <ArrowUpRight size={15} aria-hidden="true" /></NavLink>
           <NavLink to="/leaderboard" className={navClass}>Leaderboard <ArrowUpRight size={15} aria-hidden="true" /></NavLink>
         </div>
         {currentUser ? <div className={styles.account}><Link to="/games" className={styles.handle} title={'@' + currentUser}>@{currentUser}</Link><button onClick={logout} disabled={loggingOut} className={styles.logout} data-testid="logout-button"><LogOut size={17} /> {loggingOut ? 'Leaving…' : 'Log out'}</button></div> : <Link to="/username" className={styles.start}>Let’s get scam-proof <ArrowUpRight size={18} aria-hidden="true" /></Link>}
@@ -40,3 +41,4 @@ export default function Navbar({ currentUser, setUser }) {
     </div>
   </nav>
 }
+
