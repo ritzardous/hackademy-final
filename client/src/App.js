@@ -1,3 +1,4 @@
+import PracticeCall from './pages/PracticeCall'
 import React, { useState, useEffect } from 'react'
 import {
   BrowserRouter as Router,
@@ -81,7 +82,7 @@ function App() {
         <main className={styles.mainContent}>
           <div className={styles.pageContainer}>
             <ScrollToTop />
-            <Routes>
+            <Routes><Route path="/practice-call" element={<PracticeCall />} />
               <Route path='/' element={<LandingPage />} />
               <Route
                 path='/username'
@@ -134,3 +135,4 @@ function App() {
 }
 
 export default App
+

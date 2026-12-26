@@ -1,7 +1,7 @@
 import CyberArtwork from '../components/CyberArtwork'
 import React, { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Play, BookOpen } from 'lucide-react'
+import { Play, BookOpen, Phone } from 'lucide-react'
 import styles from '../styles/GamesHubPage.module.css'
 
 const GamesHubPage = ({ currentUser }) => {
@@ -25,6 +25,12 @@ const GamesHubPage = ({ currentUser }) => {
       </div>
 
       <div className={styles.gamesGrid}>
+        <Link to="/practice-call" className={styles.gameCard}>
+          <div className={styles.iconWrapper}><Phone size={44} /></div>
+          <h2 className={styles.gameTitle}>UPI Practice Call</h2>
+          <p className={styles.gameDescription}>A caller promises a ₹500 refund. Check the payment request and decide what to do at your own pace.</p>
+          <div className={styles.playButton}><Play className={styles.playButtonIcon} /> Try a practice call</div>
+        </Link>
         
         {/* Game 1: MCQ */}
         <Link to="/game" className={styles.gameCard}>
