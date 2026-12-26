@@ -19,11 +19,22 @@ const format = n => n.toLocaleString('en-IN')
 const colors = ['#e2e3d9', '#e2d9ff', '#bba2fb', '#9164df', '#6234af', '#391968']
 const total = names.reduce((sum, name) => sum + regions[name][0], 0)
 
+function locate(item) {
+  return { ...item, places: matches.filter(([, pattern]) => pattern.test(item.title)).map(([name]) => name) }
+}
+
 function useNews(year, attempt) {
   const [feed, setFeed] = useState({ stories: [] })
   useEffect(() => {
     setFeed(previous => previous.year === year ? previous : { stories: [], year })
     const controller = new AbortController()
+    if (year >= 2021 && year <= 2026) {
+      import('./archive' + year + '.json').then(({ default: snapshot }) => {
+        if (!controller.signal.aborted) setFeed(previous => previous.checked ? previous : {
+          ...snapshot, year, snapshot: true, stories: snapshot.stories.map(locate)
+        })
+      }).catch(() => {}) 
+    }
     let timer
     let busy = false
     let failures = 0
@@ -36,9 +47,8 @@ function useNews(year, attempt) {
         const response = await fetch(base + '/api/radar' + (year ? '?year=' + year : ''), { signal: controller.signal, headers: sessionHeaders() })
         if (!response.ok) throw new Error()
         const data = await response.json()
-        const stories = data.stories.filter(item => year || item.date >= Date.now() - 14 * 86400000).map(item => ({
-          ...item, places: matches.filter(([, pattern]) => pattern.test(item.title)).map(([name]) => name)
-        }))
+        const stories = data.stories.filter(item => year || item.date >= Date.now() - 14 * 86400000).map(locate)
+        if (!stories.length && year) throw new Error('Empty archive')
         failures = 0
         if (!controller.signal.aborted) setFeed({ ...data, stories, year })
       } catch {
@@ -75,14 +85,15 @@ export default function RadarPage() {
   const recent = live.stories.filter(item => !item.security && new Date(item.date).getUTCFullYear() === year)
   const fallback = archive.stale && !archive.checked && recent.length > 0
   const feed = fallback ? { ...live, stories: recent } : archive
+  const ready = Boolean(feed.checked)
   useEffect(() => {
-    if (!playing || !feed.checked) return
+    if (!playing || !ready) return
     const timer = setTimeout(() => {
       if (month === 10) setPlaying(false)
       setMonth(month + 1)
     }, 2200)
     return () => clearTimeout(timer)
-  }, [playing, month, feed.checked])
+  }, [playing, month, ready])
 
   function changeYear(value) {
     setPlaying(false)
@@ -163,7 +174,7 @@ export default function RadarPage() {
           {(status.stale || (fallback && !security)) && <button onClick={() => retry(n => n + 1)}>
             {fallback && !security ? 'Showing recent headlines only · Retry archive' : 'Retry feed'}
           </button>}
-          <small role="status">{status.stale ? 'Feed delayed' : status.checked ? 'Updated ' + new Date(status.checked).toLocaleTimeString('en-IN') : 'Checking feeds…'}{status.available < status.channels && ' · Partial coverage'}</small>
+          <small role="status">{status.snapshot ? 'Saved coverage · ' + new Date(status.checked).toLocaleDateString('en-IN') : status.stale ? 'Feed delayed' : status.checked ? 'Updated ' + new Date(status.checked).toLocaleTimeString('en-IN') : 'Checking feeds…'}{status.available < status.channels && ' · Partial coverage'}</small>
           <div className={s.metrics}>
             <div><b>{status.checked ? security ? alerts.length : stories.length : '—'}</b> Headlines</div>
             <div><b>{status.checked ? new Set((security ? alerts : stories).map(item => item.source)).size : '—'}</b> Sources</div>
