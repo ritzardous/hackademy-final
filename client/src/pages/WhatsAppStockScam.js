@@ -1,4 +1,4 @@
-import CyberArtwork from '../components/CyberArtwork'
+import GuideIcon from '../components/GuideIcon'
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Play, Pause, Gamepad2, ArrowRight } from 'lucide-react'
@@ -87,7 +87,7 @@ const WhatsAppStockScamPage = () => {
   return (
     <ArticleLayout>
       <div className={styles.articleHero}>
-        <CyberArtwork kind="phishing" className={styles.articleIcon} />
+        <GuideIcon kind="phishing" className={styles.articleIcon} />
         <h1>WhatsApp/Telegram Stock Market Group Scam</h1>
         <p>Protect yourself from fraudulent stock market schemes on WhatsApp</p>
         <button
@@ -186,3 +186,4 @@ const WhatsAppStockScamPage = () => {
 }
 
 export default WhatsAppStockScamPage
+

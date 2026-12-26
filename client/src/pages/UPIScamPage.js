@@ -1,4 +1,4 @@
-import CyberArtwork from '../components/CyberArtwork'
+import GuideIcon from '../components/GuideIcon'
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Play, Pause, Gamepad2, ArrowRight } from 'lucide-react'
@@ -89,7 +89,7 @@ const UPIScamPage = () => {
   return (
     <ArticleLayout>
       <div className={styles.articleHero}>
-        <CyberArtwork kind="payment" className={styles.articleIcon} />
+        <GuideIcon kind="payment" className={styles.articleIcon} />
         <h1>UPI Payment / Refund / Collect Request Scams</h1>
         <p>How UPI based scams work and how to avoid falling victim</p>
         <button
@@ -206,3 +206,4 @@ const UPIScamPage = () => {
 }
 
 export default UPIScamPage
+

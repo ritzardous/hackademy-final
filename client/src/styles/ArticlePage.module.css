@@ -43,3 +43,22 @@
 @media (max-width: 760px) { .contents nav { padding: 0; } .contents h2 { display: none; } .contentsToggle { display: flex; width: 100%; justify-content: space-between; align-items: center; border: 0; background: transparent; padding: 16px 18px; font-size: 16px; font-weight: 700; color: var(--ink); } .contentsToggle[aria-expanded='true'] svg { transform: rotate(180deg); } .contentsLinks { display: none; } .contentsOpen { padding: 0 18px 14px; } }
 
 .articleIcon { width: 84px; height: 84px; padding: 0; background: transparent; border: 0; box-shadow: none; transform: none; margin-bottom: 0; }
+.articleIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--accent);
+  color: var(--ink);
+  border: var(--border);
+  box-shadow: 3px 3px var(--ink);
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+.answer { margin-top: 18px; border: var(--border); background: var(--surface); }
+.answer summary { background: var(--lime); padding: 14px; cursor: pointer; font-weight: bold; }
+.answer p { padding: 16px; }
+.example { margin: 24px 0 0; }
+.example img { display: block; max-width: 100%; max-height: 620px; margin: auto; height: auto; border: var(--border); box-shadow: 4px 4px var(--ink); }
+.example figcaption { margin-top: 16px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+.example figcaption a { color: var(--ink); font-weight: 700; }

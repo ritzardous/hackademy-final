@@ -1,4 +1,4 @@
-import CyberArtwork from '../components/CyberArtwork'
+import GuideIcon from '../components/GuideIcon'
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Play, Pause, Gamepad2, ArrowRight } from 'lucide-react'
@@ -88,7 +88,7 @@ const DigitalArrestScamPage = () => {
   return (
     <ArticleLayout>
       <div className={styles.articleHero}>
-        <CyberArtwork kind="arrest" className={styles.articleIcon} />
+        <GuideIcon kind="arrest" className={styles.articleIcon} />
         <h1>Digital Arrest Scam</h1>
         <p>Understanding and protecting yourself from digital arrest scams</p>
         <button
@@ -191,3 +191,4 @@ const DigitalArrestScamPage = () => {
 }
 
 export default DigitalArrestScamPage
+

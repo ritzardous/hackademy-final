@@ -5,16 +5,16 @@
 .titleIcon { width: 44px; height: 44px; color: #7755ab; flex-shrink: 0; }
 .heroDescription { max-width: 680px; font-size: 17px; color: var(--muted); }
 .articlesGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.articleCard { border: var(--border); box-shadow: var(--hard-shadow); background: var(--surface); padding: 28px; text-decoration: none; transition: translate .2s, box-shadow .2s; display: flex; min-width: 0; }
-.articleCard:nth-child(3n + 1) { background: var(--purple); }
-.articleCard:nth-child(3n + 2) { background: var(--lime); }
+.articleCard { border: var(--border); box-shadow: var(--hard-shadow); background: var(--surface); padding: 0; text-decoration: none; transition: translate .2s, box-shadow .2s; display: flex; min-width: 0; }
+
+
 .articleCard:hover { translate: -2px -4px; box-shadow: 7px 9px 0 var(--ink); }
 .articleContent { display: flex; flex-direction: column; width: 100%; }
-.articleIcon { width: 42px; height: 42px; margin-bottom: 28px; }
+
 .articleContent h2 { font-size: 25px; margin-bottom: 15px; }
 .articleContent p { color: #444a3c; font-size: 15px; line-height: 1.8; margin-bottom: 28px; flex: 1; }
 .readMoreCta { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 15px; font-weight: 700; margin-top: auto; padding-top: 15px; border-top: 1px solid #20221f50; }
-.arrow { font-size: 22px; }
+
 .updateWrapper { margin-bottom: 35px; }
 .updateBanner { background: #e8e4d6; border: var(--border); padding: 14px 18px; }
 .updateLeft { display: flex; gap: 13px; align-items: center; }
@@ -24,6 +24,35 @@
 .testKnowledgeButton { display: inline-flex; align-items: center; gap: 12px; background: var(--lime); border: var(--border); box-shadow: var(--hard-shadow); padding: 13px 22px; font-size: 16px; font-weight: 700; text-decoration: none; }
 .buttonIcon { width: 21px; height: 21px; }
 @media (max-width: 1000px) { .articlesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .learnPage { padding: 32px 6% 48px; } .articlesGrid { grid-template-columns: 1fr; gap: 20px; } .heroTitle { font-size: 35px; align-items: flex-start; gap: 12px; } .titleIcon { width: 30px; height: 30px; margin-top: 4px; } .heroDescription { font-size: 15px; } .articleCard { padding: 24px; } .articleIcon { margin-bottom: 20px; } .updateBanner { padding: 13px; } .testKnowledgeButton { width: 100%; justify-content: center; } }
+@media (max-width: 700px) { .learnPage { padding: 32px 6% 48px; } .articlesGrid { grid-template-columns: 1fr; gap: 20px; } .heroTitle { font-size: 35px; align-items: flex-start; gap: 12px; } .titleIcon { width: 30px; height: 30px; margin-top: 4px; } .heroDescription { font-size: 15px; } .articleCard { padding: 0; }  .updateBanner { padding: 13px; } .testKnowledgeButton { width: 100%; justify-content: center; } }
 
-.articleIcon { width: 90px; height: 90px; margin-bottom: 18px; } .titleIcon { width: 58px; height: 58px; } @media (max-width: 700px) { .titleIcon { width: 45px; height: 45px; } }
+ .titleIcon { width: 58px; height: 58px; } @media (max-width: 700px) { .titleIcon { width: 45px; height: 45px; } }
+
+.learnPage > h2 { font-size: 28px; margin: 32px 0 20px; }
+.articleCard { color: var(--ink); }
+
+.articleIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--accent);
+  color: var(--ink);
+  border: var(--border);
+  box-shadow: 3px 3px var(--ink);
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+.articleContent { background: var(--tint); padding: 26px; }
+
+.articleCard { background: var(--surface); }
+
+
+@media (max-width: 700px) {
+  .articleContent { margin: -24px; padding: 24px; width: calc(100% + 48px); }
+}
+
+
+.readMoreCta { justify-content: flex-start; gap: 6px; font-size: 16px; }
+.arrow { width: 21px; height: 21px; stroke-width: 2.5; }
+.articleCard:is(:hover, :focus-visible) .readMoreCta span { text-decoration: underline; text-underline-offset: 4px; }

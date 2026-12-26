@@ -1,14 +1,16 @@
+import GuideIcon from '../components/GuideIcon'
 import CyberArtwork from '../components/CyberArtwork'
+import { guides } from './ThreatGuide'
 import React from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Gamepad2,
+  Gamepad2, ArrowUpRight,
 } from 'lucide-react'
 import styles from '../styles/LearnPage.module.css'
 
 const LearnPage = ({ currentUser }) => {
   const marqueeText =
-    'Stay alert! We update new scams as soon as they appear. Check here often to learn and protect yourself.'
+    'For financial cyber fraud in India, call 1930 immediately. Report at cybercrime.gov.in.'
 
   return (
     <div className={styles.learnPage}>
@@ -35,10 +37,25 @@ const LearnPage = ({ currentUser }) => {
         </p>
       </div>
 
+      <h2>New guides</h2>
+      <div className={styles.articlesGrid}>
+        {guides.map(guide => (
+          <Link key={guide.slug} to={'/learn/' + guide.slug} className={styles.articleCard}>
+            <div className={styles.articleContent}>
+              <GuideIcon kind={guide.kind} className={styles.articleIcon} />
+              <h2>{guide.title}</h2>
+              <p>{guide.summary}</p>
+              <div className={styles.readMoreCta}><span>Read Article</span><ArrowUpRight aria-hidden="true" className={styles.arrow} /></div>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <h2>More guides</h2>
       <div className={styles.articlesGrid}>
         <Link to='/learn/digital-arrest-scam' className={styles.articleCard}>
           <div className={styles.articleContent}>
-            <CyberArtwork kind="arrest" className={styles.articleIcon} />
+            <GuideIcon kind="arrest" className={styles.articleIcon} />
             <h2>Digital Arrest Scam</h2>
             <p>
               Scammers pretend to be police or government officials and say you
@@ -46,14 +63,14 @@ const LearnPage = ({ currentUser }) => {
             </p>
             <div className={styles.readMoreCta}>
               <span>Read Article</span>
-              <span className={styles.arrow}>&rarr;</span>
+              <ArrowUpRight aria-hidden="true" className={styles.arrow} />
             </div>
           </div>
         </Link>
 
         <Link to='/learn/upi-payment-scams' className={styles.articleCard}>
           <div className={styles.articleContent}>
-            <CyberArtwork kind="payment" className={styles.articleIcon} />
+            <GuideIcon kind="payment" className={styles.articleIcon} />
             <h2>UPI Payment Scams</h2>
             <p>
               Fraudsters may trick you into sending money through fake UPI apps
@@ -61,14 +78,14 @@ const LearnPage = ({ currentUser }) => {
             </p>
             <div className={styles.readMoreCta}>
               <span>Read Article</span>
-              <span className={styles.arrow}>&rarr;</span>
+              <ArrowUpRight aria-hidden="true" className={styles.arrow} />
             </div>
           </div>
         </Link>
 
         <Link to='/learn/ekyc-sim-swap' className={styles.articleCard}>
           <div className={styles.articleContent}>
-            <CyberArtwork kind="identity" className={styles.articleIcon} />
+            <GuideIcon kind="identity" className={styles.articleIcon} />
             <h2>e-KYC / SIM Swap / Phone Number Theft</h2>
             <p>
               Scammers can take over your phone number and access your bank or
@@ -76,14 +93,14 @@ const LearnPage = ({ currentUser }) => {
             </p>
             <div className={styles.readMoreCta}>
               <span>Read Article</span>
-              <span className={styles.arrow}>&rarr;</span>
+              <ArrowUpRight aria-hidden="true" className={styles.arrow} />
             </div>
           </div>
         </Link>
 
         <Link to='/learn/fake-job-scams' className={styles.articleCard}>
           <div className={styles.articleContent}>
-            <CyberArtwork kind="job" className={styles.articleIcon} />
+            <GuideIcon kind="job" className={styles.articleIcon} />
             <h2>Work From Home Job Scams</h2>
             <p>
               Some offers promise easy work and high pay but ask for upfront
@@ -91,14 +108,14 @@ const LearnPage = ({ currentUser }) => {
             </p>
             <div className={styles.readMoreCta}>
               <span>Read Article</span>
-              <span className={styles.arrow}>&rarr;</span>
+              <ArrowUpRight aria-hidden="true" className={styles.arrow} />
             </div>
           </div>
         </Link>
 
         <Link to='/learn/whatsapp-stock-scam' className={styles.articleCard}>
           <div className={styles.articleContent}>
-            <CyberArtwork kind="phishing" className={styles.articleIcon} />
+            <GuideIcon kind="phishing" className={styles.articleIcon} />
             <h2>WhatsApp / Telegram Stock Market Group</h2>
             <p>
               Scammers send stock tips in WhatsApp or Telegram groups. They may
@@ -106,7 +123,7 @@ const LearnPage = ({ currentUser }) => {
             </p>
             <div className={styles.readMoreCta}>
               <span>Read Article</span>
-              <span className={styles.arrow}>&rarr;</span>
+              <ArrowUpRight aria-hidden="true" className={styles.arrow} />
             </div>
           </div>
         </Link>
@@ -126,3 +143,6 @@ const LearnPage = ({ currentUser }) => {
 }
 
 export default LearnPage
+
+
+

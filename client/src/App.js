@@ -10,6 +10,7 @@ import LandingPage from './pages/LandingPage'
 import UsernamePage from './pages/UsernamePage'
 import MCQGamePage from './pages/MCQGamePage'
 import LeaderboardPage from './pages/LeaderboardPage'
+import ThreatGuide, { guides } from './pages/ThreatGuide'
 import LearnPage from './pages/LearnPage'
 import DigitalArrestScamPage from './pages/DigitalArrestScamPage'
 import UPIScamPage from './pages/UPIScamPage'
@@ -82,7 +83,10 @@ function App() {
         <main className={styles.mainContent}>
           <div className={styles.pageContainer}>
             <ScrollToTop />
-            <Routes><Route path="/practice-call" element={<PracticeCall currentUser={currentUser} />} />
+            <Routes>
+              {guides.map(guide => (
+                <Route key={guide.slug} path={'/learn/' + guide.slug} element={<ThreatGuide guide={guide} />} />
+              ))}<Route path="/practice-call" element={<PracticeCall currentUser={currentUser} />} />
               <Route path='/' element={<LandingPage />} />
               <Route
                 path='/username'
@@ -135,5 +139,6 @@ function App() {
 }
 
 export default App
+
 
 

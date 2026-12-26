@@ -1,4 +1,4 @@
-import CyberArtwork from '../components/CyberArtwork'
+import GuideIcon from '../components/GuideIcon'
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Play, Pause, Gamepad2, ArrowRight } from 'lucide-react'
@@ -90,7 +90,7 @@ const FakeJobScamPage = () => {
   return (
     <ArticleLayout>
       <div className={styles.articleHero}>
-        <CyberArtwork kind="job" className={styles.articleIcon} />
+        <GuideIcon kind="job" className={styles.articleIcon} />
         <h1>Fake Job / Work-From-Home / Call-Centre Scams</h1>
         <p>
           Understanding and protecting yourself from fake job and work-from-home
@@ -212,3 +212,4 @@ const FakeJobScamPage = () => {
 }
 
 export default FakeJobScamPage
+
