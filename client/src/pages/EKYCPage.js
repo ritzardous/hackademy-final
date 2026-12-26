@@ -181,6 +181,11 @@ const EKYCPage = () => {
         </section>
 
         {/* Combat Readiness Section */}
+        <section className={styles.bentoCard}>
+          <h2>If your SIM suddenly stops working</h2>
+          <p>Check whether other people on the same network have service. If a replacement alert arrived unexpectedly, use another phone to reach your operator immediately. Ask whether a replacement was issued and contact your bank to secure mobile banking. A network outage alone cannot confirm a SIM swap.</p>
+          <p><a href="https://www.sancharsaathi.gov.in/">Department of Telecommunications · Sanchar Saathi ↗</a></p>
+        </section>
         <section className={`${styles.bentoCard} ${styles.combatReadiness}`}>
           <h2>Combat Readiness</h2>
           <p>Mastered this module? Put your skills to the test or move to the next threat.</p>

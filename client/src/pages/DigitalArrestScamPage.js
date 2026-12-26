@@ -173,6 +173,11 @@ const DigitalArrestScamPage = () => {
         </section>
 
         {/* Combat Readiness Section */}
+        <section className={styles.bentoCard}>
+          <h2>Who chose the number you called?</h2>
+          <p>A caller offers to transfer you to a senior officer. Both voices could come from the same group. End the call, speak to a trusted person and find the local police station independently. Keep the claimed officer’s name and the time of the call. A video call cannot place you under digital arrest.</p>
+          <p><a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2020570">Ministry of Home Affairs · Digital arrest warning ↗</a></p>
+        </section>
         <section className={`${styles.bentoCard} ${styles.combatReadiness}`}>
           <h2>Combat Readiness</h2>
           <p>Mastered this module? Put your skills to the test or move to the next threat.</p>

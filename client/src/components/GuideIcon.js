@@ -1,10 +1,14 @@
 import React from 'react'
 import {
   MonitorSmartphone, MailOpen, AudioLines, PackageOpen, QrCode,
-  Landmark, Siren, Smartphone, Contact, Briefcase, TrendingUp
+  Fingerprint, Landmark, Siren, Smartphone, Contact, Briefcase, TrendingUp
 } from 'lucide-react'
 
 const topics = {
+  shares: [TrendingUp, '#bba3fa', '#efe9ff'],
+  benefits: [Landmark, '#ffd367', '#fff5d7'],
+  bot: [MonitorSmartphone, '#93cefa', '#e5f3ff'],
+  privacy: [Fingerprint, '#94e2be', '#e7f7ee'],
   pairing: [MonitorSmartphone, '#94e2be', '#e7f7ee'],
   invitation: [MailOpen, '#ffae99', '#ffede6'],
   voice: [AudioLines, '#bba3fa', '#efe9ff'],

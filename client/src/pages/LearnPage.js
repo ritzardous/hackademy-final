@@ -37,7 +37,7 @@ const LearnPage = ({ currentUser }) => {
         </p>
       </div>
 
-      <h2>New guides</h2>
+      <h2>AI scams and everyday fraud</h2>
       <div className={styles.articlesGrid}>
         {guides.map(guide => (
           <Link key={guide.slug} to={'/learn/' + guide.slug} className={styles.articleCard}>

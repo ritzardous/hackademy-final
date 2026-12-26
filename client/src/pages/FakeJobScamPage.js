@@ -194,6 +194,11 @@ const FakeJobScamPage = () => {
         </section>
 
         {/* Combat Readiness Section */}
+        <section className={styles.bentoCard}>
+          <h2>The video interview went well. What next?</h2>
+          <p>Even a live interview leaves one question open. Does the company employ the recruiter? Find its careers page independently and ask about the vacancy using the job reference. If your first task involves forwarding payments through your own account, stop and speak to your bank before moving any money.</p>
+          <p><a href="/learn/bank-account-rental">See how account rental works ↗</a></p>
+        </section>
         <section className={`${styles.bentoCard} ${styles.combatReadiness}`}>
           <h2>Combat Readiness</h2>
           <p>Mastered this module? Put your skills to the test or move to the next threat.</p>

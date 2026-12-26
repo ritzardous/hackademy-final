@@ -163,11 +163,16 @@ const WhatsAppStockScamPage = () => {
           <h2>If You Were Scammed</h2>
           <p>
             Verify sources with SEBI, avoid group shared apps or links, and
-            report suspicious invites to cybercrime.gov.in or 1930 immediately.
+            report suspicious groups in WhatsApp. If you lost money, call 1930 immediately and file a complaint at cybercrime.gov.in.
           </p>
         </section>
 
         {/* Combat Readiness Section */}
+        <section className={styles.bentoCard}>
+          <h2>Did the expert actually say it?</h2>
+          <p>A deepfake can put a new stock tip into an old interview. Look up the full interview on the broadcaster’s own channel. If the group sends a separate trading app, check your trades through your existing broker. A balance in a screenshot is easy to invent.</p>
+          <p><a href="https://investor.sebi.gov.in/pdf/reference-material/ppt/PPT-20-SASMF.pdf#page=17">SEBI · How a fabricated tip can affect a share price ↗</a></p>
+        </section>
         <section className={`${styles.bentoCard} ${styles.combatReadiness}`}>
           <h2>Combat Readiness</h2>
           <p>Mastered this module? Put your skills to the test or explore more threats.</p>

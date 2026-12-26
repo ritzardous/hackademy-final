@@ -188,6 +188,11 @@ const UPIScamPage = () => {
         </section>
 
         {/* Combat Readiness Section */}
+        <section className={styles.bentoCard}>
+          <h2>A refund arrives during a video call</h2>
+          <p>If someone can see your screen, stop sharing before opening your payment app. Read the direction of the transfer. A screen asking you to pay a recipient will send money from you. Check the incoming credit in your own transaction history before accepting a screenshot as proof.</p>
+          <p><a href="/learn/fake-ai-support">Try the fake support scenario ↗</a></p>
+        </section>
         <section className={`${styles.bentoCard} ${styles.combatReadiness}`}>
           <h2>Combat Readiness</h2>
           <p>Mastered this module? Put your skills to the test or move to the next threat.</p>

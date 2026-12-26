@@ -1,3 +1,4 @@
+import { aiGuides, artwork, sourceFor } from './aiGuides'
 import React, { useEffect, useState } from 'react'
 import { Play, Square } from 'lucide-react'
 import GuideExample, { examples } from '../components/GuideExample'
@@ -5,7 +6,7 @@ import ArticleLayout from '../components/ArticleLayout'
 import GuideIcon from '../components/GuideIcon'
 import styles from '../styles/ArticlePage.module.css'
 
-export const guides = [
+const existing = [
   {
     slug: 'whatsapp-device-linking',
     kind: 'pairing',
@@ -39,8 +40,7 @@ export const guides = [
     clue: 'AI can imitate a familiar voice from an audio sample. A convincing voice and a family nickname can feel reassuring. The pressure to keep everyone else out of the conversation makes checking harder.',
     check: 'Say “I’ll call you back.” Hang up and dial the saved number yourself. If there is no answer, call someone who may be with him. If you believe someone is in immediate danger, contact local emergency services directly.',
     recovery: 'If you sent money, contact your bank immediately. Keep the call time, number and payment receipt. Let the person being impersonated know so they can warn the family. Agree together on who else to call next time.',
-    source: 'US Federal Trade Commission · Family emergency calls',
-    url: 'https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes'
+
   },
   {
     slug: 'parcel-redelivery',
@@ -51,8 +51,7 @@ export const guides = [
     clue: 'The small amount makes it easy to rush. The information you type can be worth much more than ₹5. A message that happens to arrive while you are expecting a parcel may have gone to many people.',
     check: 'Open the shopping app yourself. Choose the order and look at its tracking history. If the status is unclear, contact support from that order. Leave the text link closed even if you really did forget the flat number.',
     recovery: 'If you typed card details, contact the bank using the number on your card and ask it to secure the card. Check for unfamiliar charges. If you entered a password you reuse elsewhere, change it on those accounts too.',
-    source: 'US Federal Trade Commission · Delivery texts',
-    url: 'https://consumer.ftc.gov/consumer-alerts/2025/04/think-text-message-usps-it-could-be-scam'
+
   },
   {
     slug: 'parking-qr-stickers',
@@ -63,8 +62,7 @@ export const guides = [
     clue: 'A QR code can open a website or fill in payment details. Someone can cover the original sign with their own code. A familiar location can make the destination feel trustworthy.',
     check: 'Close the page. Ask at the staffed counter how to pay or use the parking app you already know. For a UPI payment, compare the recipient and amount on your screen with what the operator confirms before paying.',
     recovery: 'If you only scanned the code, close the page and alert the operator. If you entered payment details or sent money to the wrong recipient, contact your bank promptly. Save the receipt and a photo of the sign if safe.',
-    source: 'US Federal Trade Commission · Parking QR codes',
-    url: 'https://consumer.ftc.gov/consumer-alerts/2026/09/see-qr-code-parked-somewhere-dont-scan-ityet'
+
   },
   {
     slug: 'bank-account-rental',
@@ -80,11 +78,16 @@ export const guides = [
   }
 ]
 
+export const guides = [...aiGuides, ...existing].map(guide => {
+  const figure = artwork[guide.kind]
+  return figure ? { ...guide, source: figure[1] + ' · ' + figure[2], url: sourceFor(figure[0]) } : guide
+})
+
 export default function ThreatGuide({ guide }) {
   const [reading, setReading] = useState(false)
   const voice = window.speechSynthesis
   useEffect(() => () => voice?.cancel(), [voice, guide])
-  const example = examples[guide.kind]
+  const example = examples[guide.kind] || guide
   const sections = [
     ['Imagine this', guide.story],
     ['What gives it away?', guide.clue],
@@ -124,12 +127,7 @@ export default function ThreatGuide({ guide }) {
             <h2>{heading}</h2>
             <p>{body}</p>
             {body === guide.story && <GuideExample kind={guide.kind} />}
-            {body === guide.check && guide.kind === 'rental' && (
-              <figure className={styles.example}>
-                <a href="/images/learn/mules.png"><img src="/images/learn/mules.png" alt="Reserve Bank of India advisory on money mules and precautions" loading="lazy" /></a>
-                <figcaption>How money moves through a rented account · <a href={guide.url}>Reserve Bank of India, BE(A)WARE, page 19</a></figcaption>
-              </figure>
-            )}
+            {body === guide.check && guide.extra && <p><a href={guide.extra[1]}>{guide.extra[0]} ↗</a></p>}
             {body === example.question && (
               <details className={styles.answer}>
                 <summary>Check your answer</summary>

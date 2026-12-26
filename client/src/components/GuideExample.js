@@ -1,3 +1,4 @@
+import { artwork, sourceFor } from '../pages/aiGuides'
 import React from 'react'
 
 import styles from '../styles/ArticlePage.module.css'
@@ -41,25 +42,17 @@ export const examples = {
   }
 }
 
-const media = {
-  pairing: ['chat', 'WhatsApp opening on a phone', 'If a photo link asks you to link another device, close it and call the sender.', '46924'],
-  invitation: ['spy1', 'Wedding invitation attachment ending in .apk with an Android package icon', 'Look at the end of the file name. The .apk extension means this attachment can install software on Android.', 'Cyber Swachhta Kendra', 'https://www.csk.gov.in/alerts/SpyMax_android_malware.html'],
-  voice: ['842567', 'A man holding a phone to his ear', 'Hang up and call the family member on the number you already have saved.', '842567'],
-  delivery: ['4246120', 'A parcel being sealed with packing tape', 'Expecting a parcel? Check the order in the shop’s app before acting on a delivery text.', '4246120'],
-  parking: ['cars', 'Overhead view of a crowded car park', 'At a busy car park, take a moment to confirm the payment destination with the operator.', '753876'],
-  rental: ['3760067', 'A person being offered paperwork across a desk', 'Even a formal agreement can leave you responsible for explaining transfers through your account.', '3760067']
-}
-
 export default function GuideExample({ kind }) {
-  const [file, alt, caption, credit, url] = media[kind]
-  const photo = !url
+  const [file, credit, alt, caption] = kind === 'invitation'
+    ? ['spy1', 'Cyber Swachhta Kendra', 'Wedding invitation with an APK attachment', 'This invitation ends in .apk. Opening the installer can add software to your Android phone.']
+    : artwork[kind]
+  const url = kind === 'invitation' ? 'https://www.csk.gov.in/alerts/SpyMax_android_malware.html' : sourceFor(file)
   return (
     <figure className={styles.example}>
       <a href={'/images/learn/' + file + '.webp'} target="_blank" rel="noreferrer">
         <img src={'/images/learn/' + file + '.webp'} alt={alt} loading="lazy" />
       </a>
-      <figcaption>{caption} <a href={url || 'https://www.pexels.com/photo/' + credit + '/'}>{photo ? 'Photo · Pexels' : credit}</a></figcaption>
+      <figcaption>{caption} <a href={url}>{credit} · {alt} ↗</a></figcaption>
     </figure>
   )
 }
-
