@@ -76,8 +76,12 @@ export default function Recovery() {
       expand(detected.some(id => Object.keys(labels).indexOf(id) >= 4))
       select(detected)
       notify(detected.length ? 'Check the highlighted items and add anything missed.' : 'Choose everything that happened so we can tailor your steps.')
-    } catch {
-      notify('Analysis unavailable. Select what happened to build your plan here.')
+    } catch (error) {
+      if (error.response?.status === 429) {
+        notify('Three checks per minute. You can choose your answers below now, or use Start over after a minute to retry.')
+      } else {
+        notify('Analysis unavailable. Select what happened to build your plan here.')
+      }
     }
     write('')
     show('review')
@@ -88,6 +92,15 @@ export default function Recovery() {
     window.scrollTo(0, 0)
   }
 
+  if (stage === 'finished') return <section className={s.page}>
+    <div className={s.card}>
+      <ShieldCheck size={42}/>
+      <h1>Thanks for checking in.</h1>
+      <p>{practice ? 'Practice complete.' : 'Keep your complaint reference somewhere safe. Checking off a plan does not confirm that the incident is resolved.'}</p>
+      <button onClick={() => show('plan')}>Return to my plan</button>
+      <Link to="/" onClick={reset}>Finish and go home ↗</Link>
+    </div>
+  </section>
   return <section className={s.page}>
     <header className={s.heading}>
       <h1>Recovery <span>Coach</span></h1>
@@ -142,7 +155,6 @@ export default function Recovery() {
           <button className={s.primary} onClick={() => show('plan')}>{risks.length ? 'See my recovery plan' : 'Only a message or link? See next steps'} <ArrowRight size={18}/></button>
         </> : <>
           <h2>{practice ? 'Practice only · Simulated payment' : 'Your recovery plan'}</h2>
-          {financial && !practice && <p>For your complaint: “I noticed [amount] at [time] via {payment === 'upi' ? 'UPI' : payment === 'card' ? 'card' : '[payment method]'}. {risks.includes('device') ? 'There was possible remote access. ' : ''}My transaction reference is [reference]. Please record the incident and give me a complaint ID.”</p>}
           <strong>{done.length} of {tasks.length} actions checked</strong>
           <progress max={tasks.length} value={done.length}/>
           {tasks.map(([title,detail,url],i) => <article key={title}>
@@ -150,11 +162,13 @@ export default function Recovery() {
             <p>{detail}</p>
             {url && !practice && <a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname} <ExternalLink size={14}/></a>}
           </article>)}
+          {!practice && <ContactHelp risks={risks} payment={payment} account={account}/>}
           {done.length === tasks.length && <p>Keep your reference numbers and check for new alerts. Completing this list doesn’t confirm that recovery succeeded.</p>}
           <div className={s.actions}>
             {!practice && <button onClick={() => { mark([]); show('review') }}><Pencil size={17}/> Edit answers</button>}
             <button className={s.primary} onClick={() => window.print()}><Printer size={18}/> Print or save PDF</button>
           </div>
+          <button className={s.primary} onClick={() => show('finished')}><Check size={19}/> Done, thanks</button>
         </>}
       </div>
       <aside>
@@ -219,3 +233,54 @@ export function planFor(risks, account = 'other', access = 'unknown', email = fa
 }
 
 
+export function ContactHelp({ risks, payment, account }) {
+  const [feedback, setFeedback] = useState('')
+  const has = id => risks.includes(id)
+  const method = { upi: 'UPI', card: 'card' }[payment] || '[payment method]'
+  const draft = [
+    'I would like to report suspected cyber fraud on [date] at [time] in [city].',
+    ...risks.map(id => labels[id][0] + '.'),
+    has('threat') && 'The sender threatened [what was threatened] and demanded [what they wanted].',
+    has('sim') && 'Mobile service stopped at [time]. My operator reference is [reference].',
+    has('money') && 'Payment: ' + method + ', amount [amount], transaction reference [reference].',
+    has('password') && account !== 'other' && 'Affected service: ' + services[account].name + '.',
+    'The contact started through [app or call]. I have [messages, receipts or screenshots].',
+    'Please record my report and provide a reference number and next steps.'
+  ].filter(Boolean).join('\n')
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(draft)
+      setFeedback('Copied. Fill in the brackets before sharing.')
+    } catch {
+      setFeedback('Select the text above and copy it manually.')
+    }
+  }
+
+  return <section className={s.contacts}>
+    <h2>Reach an official in India</h2>
+    <p>Choose the route that fits. You can take the same notes to your nearest police station.</p>
+    <div className={s.routes}>
+      {(has('money') || has('bank')) && <a href="tel:1930"><PhoneCall size={18}/> 1930 · Financial fraud</a>}
+      {has('threat') && <a href="tel:112"><PhoneCall size={18}/> 112 · Immediate danger</a>}
+      <a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer"><ExternalLink size={18}/> File a cybercrime report</a>
+      {has('aadhaar') && <>
+        <a href="tel:1947"><PhoneCall size={18}/> UIDAI · 1947</a>
+        <a href="mailto:help@uidai.gov.in?subject=Aadhaar%20assistance&body=I%20suspect%20Aadhaar%20misuse.%20Please%20guide%20me%20on%20checking%20my%20authentication%20history.">Email UIDAI ↗</a>
+      </>}
+    </div>
+    <details>
+      <summary>Already reported? Find your state officer</summary>
+      <p>If the response to your Report &amp; Track complaint was inadequate, find your state or Union Territory in the official directory. Use its phone or email and include your acknowledgement number.</p>
+      <a href="https://www.cybercrime.gov.in/webform/crime_nodalgrivancelist.aspx" target="_blank" rel="noreferrer">State and UT contacts ↗</a>
+    </details>
+    <h3>What to say or write</h3>
+    <p className={s.script}>{draft}</p>
+    <small>Replace the brackets yourself. Use a verified address. Never include passwords, PINs, OTPs or full ID numbers. Opening email does not file a complaint.</small>
+    <div className={s.actions}>
+      <button onClick={copy}><ClipboardList size={17}/> Copy statement</button>
+      <a href={'mailto:?subject=Suspected%20cyber%20fraud&body=' + encodeURIComponent(draft)}>Open email draft ↗</a>
+    </div>
+    <small role="status">{feedback}</small>
+  </section>
+}

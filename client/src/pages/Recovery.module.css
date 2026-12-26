@@ -70,3 +70,9 @@
 .options button:nth-child(9) { --tile:#ffacac; }
 .page button[aria-expanded] { border:none; background:transparent; padding:6px 0; box-shadow:none; color:#624398; justify-content:space-between; }
 .page button[aria-expanded]:hover { text-decoration:underline; text-underline-offset:4px; }
+.contacts { display:grid; gap:16px; min-width:0; border-top:var(--border); padding-top:24px; }
+.routes { display:flex; flex-wrap:wrap; gap:12px; }
+.routes a { display:flex; align-items:center; gap:8px; border:var(--border); padding:10px; background:#e7ddff; font-weight:700; text-decoration:none; }
+.routes a:hover { background:var(--lime); }
+.script { white-space:pre-line; border-left:5px solid var(--purple); padding:14px; background:var(--paper); }
+@media print { .routes a[href^="mailto"],.contacts .actions { display:none; } }
