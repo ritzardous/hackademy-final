@@ -15,6 +15,11 @@ const api = axios.create({
 
 // User API functions
 export const userAPI = {
+  practiceCall: async (username, outcome) => {
+    const token = localStorage.getItem('visitorToken_' + username)
+    const response = await api.post('/api/practice-call', { username, token, outcome })
+    return response.data
+  },
   // Create new user
   createUser: async (username, forceLogin = false, returningToken = '') => {
     try {
@@ -104,3 +109,4 @@ export const gameAPI = {
 }
 
 export default api
+

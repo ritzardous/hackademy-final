@@ -82,7 +82,7 @@ function App() {
         <main className={styles.mainContent}>
           <div className={styles.pageContainer}>
             <ScrollToTop />
-            <Routes><Route path="/practice-call" element={<PracticeCall />} />
+            <Routes><Route path="/practice-call" element={<PracticeCall currentUser={currentUser} />} />
               <Route path='/' element={<LandingPage />} />
               <Route
                 path='/username'
@@ -135,4 +135,5 @@ function App() {
 }
 
 export default App
+
 

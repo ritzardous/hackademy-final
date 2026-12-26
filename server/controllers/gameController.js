@@ -202,7 +202,7 @@ const finishGameSession = async (req, res) => {
        // Recalculate total global score based purely on individual bests
        user.score = (user.bestScores.mcq || 0) + 
                     (user.bestScores.phishing || 0) + 
-                    (user.bestScores.linkDecoder || 0);
+                    (user.bestScores.linkDecoder || 0) + (user.bestScores.practiceCall || 0);
 
        user.lastPlayed = new Date();
        await user.save();
@@ -231,3 +231,4 @@ module.exports = {
   submitAnswer,
   finishGameSession
 }
+

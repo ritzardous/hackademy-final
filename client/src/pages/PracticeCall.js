@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { userAPI } from '../utils/api'
+import { Link, Navigate } from 'react-router-dom'
 import { Phone, PhoneOff, Volume2, UserRound, Smartphone, RotateCcw, ArrowUpRight, Bell, Wifi, BatteryFull } from 'lucide-react'
 import s from './PracticeCall.module.css'
 
@@ -86,7 +87,31 @@ function CallClock() {
   return <span>On call · {pad(Math.floor(seconds / 60))}:{pad(seconds % 60)}</span>
 }
 
-export default function PracticeCall() {
+export default function PracticeCall({ currentUser }) {
+  const [status, setStatus] = useState('loading')
+  useEffect(() => {
+    if (!currentUser) return
+    let mounted = true
+    userAPI.practiceCall(currentUser).then(() => {
+      if (mounted) setStatus('ready')
+    }).catch(error => {
+      if (mounted) setStatus(error.response?.status === 401 ? 'login' : 'error')
+    })
+    return () => { mounted = false }
+  }, [currentUser])
+
+  if (!currentUser || status === 'login') return <Navigate replace to="/username" state={{ from: '/practice-call' }} />
+  if (status === 'error') return <div className={s.practice}><button onClick={() => window.location.reload()}>Couldn’t verify login. Retry</button></div>
+  if (status === 'loading') return <p role="status">Checking your login…</p>
+  return <CallRound currentUser={currentUser} />
+}
+
+export function CallRound({ currentUser }) {
+  const [score, setScore] = useState(null)
+  function save(outcome) {
+    setScore('saving')
+    userAPI.practiceCall(currentUser, outcome).then(setScore).catch(() => setScore('error'))
+  }
   const [step, setStep] = useState('incoming')
   const scene = scenes[step]
   const voice = window.speechSynthesis
@@ -110,6 +135,8 @@ export default function PracticeCall() {
 
   function choose(next) {
     voice?.cancel()
+    if (next === 'incoming' || next === 'offline') setScore(null)
+    if (!scenes[next].choices) save(next)
     setStep(next)
     if (sound && next !== 'incoming') read(scenes[next].line)
   }
@@ -157,6 +184,12 @@ export default function PracticeCall() {
               </button>
             )}
             {result && <>
+              <div role="status">
+                {score === 'saving' && 'Saving score…'}
+                {score === 'error' && <button onClick={() => save(step)}>Score not saved. Retry</button>}
+                {score?.best !== undefined && <strong>{score.points}/100 points · Best {score.best} · Total {score.total}</strong>}
+              </div>
+              <Link to="/leaderboard">Leaderboard</Link>
               {step !== 'safe' && <button onClick={() => choose('offline')}>Try the request again</button>}
               <button onClick={() => choose('incoming')}>Restart practice</button>
               <Link to="/learn/upi-payment-scams">Read the UPI guide <ArrowUpRight size={18}/></Link>
@@ -167,5 +200,6 @@ export default function PracticeCall() {
     </section>
   )
 }
+
 
 

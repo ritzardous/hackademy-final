@@ -34,9 +34,7 @@ const createUser = async (req, res) => {
     }
 
     // Check if user already exists
-    const existingUser = await User.findOne({
-      username: normalizedUsername,
-    })
+    const existingUser = await User.findOne({ username: normalizedUsername }).select('+visitorToken')
 
     if (existingUser) {
       if (existingUser.isActive && !forceLogin) {
@@ -102,7 +100,7 @@ const updateScore = async (req, res) => {
   try {
     const { username, scoreToAdd, gameId } = req.body
 
-    if (!username || scoreToAdd === undefined) {
+    if (gameId === 'practiceCall' || !username || scoreToAdd === undefined) {
       return res.status(400).json({
         success: false,
         message: 'Please provide username and score to add',
@@ -125,7 +123,7 @@ const updateScore = async (req, res) => {
       user.gamesPlayed += 1;
       user.score = (user.bestScores.mcq || 0) + 
                    (user.bestScores.phishing || 0) + 
-                   (user.bestScores.linkDecoder || 0);
+                   (user.bestScores.linkDecoder || 0) + (user.bestScores.practiceCall || 0);
     } else {
       user.score += parseInt(scoreToAdd)
       user.gamesPlayed += 1
@@ -288,3 +286,5 @@ module.exports = {
   getStats,
   logoutUser,
 }
+
+

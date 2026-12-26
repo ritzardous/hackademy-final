@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema(
     },
     // Track best completed score per game type to prevent cumulative abuse
     bestScores: {
+      practiceCall: { type: Number, default: 0 },
       mcq: { type: Number, default: 0 },
       phishing: { type: Number, default: 0 },
       linkDecoder: { type: Number, default: 0 }
@@ -58,6 +59,7 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
     visitorToken: {
+      select: false,
       type: String,
       default: '',
     },
@@ -71,3 +73,4 @@ const userSchema = new mongoose.Schema(
 userSchema.index({ score: -1 })
 
 module.exports = mongoose.model('User', userSchema)
+

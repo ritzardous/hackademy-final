@@ -16,6 +16,7 @@ router.post('/user/logout', logoutUser)
 router.get('/user/:username', getUserByUsername)
 
 // Score routes
+router.post('/practice-call', require('../controllers/practiceCall'))
 router.post('/score', updateScore)
 
 // Leaderboard route
@@ -25,3 +26,4 @@ router.get('/leaderboard', getLeaderboard)
 router.get('/stats', getStats)
 
 module.exports = router
+

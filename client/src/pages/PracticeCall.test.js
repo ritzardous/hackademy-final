@@ -1,13 +1,16 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
-import PracticeCall from './PracticeCall'
+import { CallRound } from './PracticeCall'
+import { userAPI } from '../utils/api'
+jest.mock('../utils/api', () => ({ userAPI: { practiceCall: jest.fn(() => new Promise(() => {})) } }))
 
 test('hanging up preserves the request and replay allows independent verification', () => {
+  userAPI.practiceCall.mockImplementation(() => new Promise(() => {}))
   global.IS_REACT_ACT_ENVIRONMENT = true
   const host = document.createElement('div')
   const root = createRoot(host)
-  act(() => root.render(<MemoryRouter><PracticeCall /></MemoryRouter>))
+  act(() => root.render(<MemoryRouter><CallRound currentUser="player" /></MemoryRouter>))
   function tap(label) {
     act(() => Array.from(host.querySelectorAll('button')).find(button => button.textContent.includes(label)).click())
   }
@@ -23,9 +26,12 @@ test('hanging up preserves the request and replay allows independent verificatio
   tap('Inspect')
   tap('Decline')
   expect(host.textContent).toContain('You kept')
+  expect(userAPI.practiceCall.mock.calls).toEqual([['player', 'approved'], ['player', 'declined']])
   tap('Restart')
   expect(host.textContent).toContain('Unknown caller')
   act(() => root.unmount())
 })
+
+
 
 
