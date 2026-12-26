@@ -36,24 +36,13 @@ function ScrollToTop() {
   return null
 }
 
-function RequireLogin({ currentUser }) {
+function RequireLogin({ currentUser, status }) {
   const location = useLocation()
-  const [status, setStatus] = useState('checking')
-  useEffect(() => {
-    if (!currentUser) return
-    let active = true
-    userAPI.session().then(data => {
-      if (active) setStatus(data.username === currentUser ? 'ready' : 'login')
-    }).catch(error => {
-      if (active) setStatus(error.response?.status === 401 ? 'login' : 'offline')
-    })
-    return () => { active = false }
-  }, [currentUser])
   if (!currentUser || status === 'login') {
     return <Navigate replace to="/username" state={{ from: location.pathname + location.search + location.hash }} />
   }
   if (status === 'offline') return <button onClick={() => window.location.reload()}>Unable to verify login. Retry</button>
-  return status === 'ready' ? <Outlet /> : <p role="status">Checking login…</p>
+  return status === 'ready' ? <Outlet /> : <div className={styles.loading} role="status" aria-label="Loading"><span /></div>
 }
 
 function App() {
@@ -63,7 +52,19 @@ function App() {
     sessionStorage.getItem('currentUser') || ''
   )
 
+  const [status, setStatus] = useState(currentUser ? 'checking' : 'login')
+  useEffect(() => {
+    if (!currentUser || status !== 'checking') return
+    let active = true
+    userAPI.session().then(data => {
+      if (active) setStatus(data.username === currentUser ? 'ready' : 'login')
+    }).catch(error => {
+      if (active) setStatus(error.response?.status === 401 ? 'login' : 'offline')
+    })
+    return () => { active = false }
+  }, [currentUser, status])
   const setUser = (username, token = null) => {
+    setStatus(username ? 'ready' : 'login')
     setCurrentUser(username)
     if (username) {
       sessionStorage.setItem('currentUser', username)
@@ -79,7 +80,7 @@ function App() {
   return (
     <Router>
       <div className={styles.app}>
-        <Navbar currentUser={currentUser} setUser={setUser} />
+        <Navbar currentUser={status === 'ready' ? currentUser : ''} setUser={setUser} />
         <main className={styles.mainContent}>
           <div className={styles.pageContainer}>
             <ScrollToTop />
@@ -89,7 +90,7 @@ function App() {
                 path='/username'
                 element={<UsernamePage setUser={setUser} />}
               />
-              <Route element={<RequireLogin key={currentUser} currentUser={currentUser} />}>
+              <Route element={<RequireLogin status={status} key={currentUser} currentUser={currentUser} />}>
               <Route path='/radar' element={<RadarPage />} />
               {guides.map(guide => (
                 <Route key={guide.slug} path={'/learn/' + guide.slug} element={<ThreatGuide guide={guide} />} />

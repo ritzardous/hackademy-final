@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { userAPI } from '../utils/api'
-import { Link, Navigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Phone, PhoneOff, Volume2, UserRound, Smartphone, RotateCcw, ArrowUpRight, Bell, Wifi, BatteryFull } from 'lucide-react'
 import s from './PracticeCall.module.css'
 
@@ -88,21 +88,6 @@ function CallClock() {
 }
 
 export default function PracticeCall({ currentUser }) {
-  const [status, setStatus] = useState('loading')
-  useEffect(() => {
-    if (!currentUser) return
-    let mounted = true
-    userAPI.practiceCall(currentUser).then(() => {
-      if (mounted) setStatus('ready')
-    }).catch(error => {
-      if (mounted) setStatus(error.response?.status === 401 ? 'login' : 'error')
-    })
-    return () => { mounted = false }
-  }, [currentUser])
-
-  if (!currentUser || status === 'login') return <Navigate replace to="/username" state={{ from: '/practice-call' }} />
-  if (status === 'error') return <div className={s.practice}><button onClick={() => window.location.reload()}>Couldn’t verify login. Retry</button></div>
-  if (status === 'loading') return <p role="status">Checking your login…</p>
   return <CallRound currentUser={currentUser} />
 }
 

@@ -23,3 +23,4 @@
   .links svg, .handle { display: none; }
   .navInner { gap: 10px; padding-inline: 2%; }
 }
+.navInner > .start { margin-left: auto; }

@@ -22,4 +22,7 @@
   width: 100%;
   margin: 0;
   padding: 0;
-}
+}.loading { display:grid; place-items:center; min-height:55vh; }
+.loading span { width:34px; height:34px; border:4px solid #ded9ef; border-top-color:#73559f; border-radius:50%; animation:turn .85s linear infinite; }
+@keyframes turn { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .loading span { animation:none; } }

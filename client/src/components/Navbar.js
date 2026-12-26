@@ -28,6 +28,7 @@ export default function Navbar({ currentUser, setUser }) {
   return <nav className={styles.navbar} aria-label="Main navigation">
     <div className={styles.navInner}>
       <Link to="/" className={styles.logo} aria-label="Hackademy home"><CyberArtwork kind="brand" /> hackademy<span aria-hidden="true">✳</span></Link>
+      {currentUser ? <>
       <button className={styles.menuToggle} onClick={() => setOpen(value => !value)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="main-navigation" data-testid="hamburger-button">{open ? <X /> : <Menu />}</button>
       <div id="main-navigation" className={open ? styles.menuOpen : styles.menu} data-testid="nav-menu">
         <div className={styles.links}>
@@ -36,9 +37,11 @@ export default function Navbar({ currentUser, setUser }) {
           <NavLink to="/radar" className={navClass}>Radar <ArrowUpRight size={15} aria-hidden="true" /></NavLink>
           <NavLink to="/leaderboard" className={navClass}>Leaderboard <ArrowUpRight size={15} aria-hidden="true" /></NavLink>
         </div>
-        {currentUser ? <div className={styles.account}><Link to="/games" className={styles.handle} title={'@' + currentUser}>@{currentUser}</Link><button onClick={logout} disabled={loggingOut} className={styles.logout} data-testid="logout-button"><LogOut size={17} /> {loggingOut ? 'Leaving…' : 'Log out'}</button></div> : <Link to="/username" className={styles.start}>Let’s get scam-proof <ArrowUpRight size={18} aria-hidden="true" /></Link>}
+        <div className={styles.account}><Link to="/games" className={styles.handle} title={'@' + currentUser}>@{currentUser}</Link><button onClick={logout} disabled={loggingOut} className={styles.logout} data-testid="logout-button"><LogOut size={17} /> {loggingOut ? 'Leaving…' : 'Log out'}</button></div> 
       </div>
+      </> : <Link className={styles.start} to="/username">Log in <ArrowUpRight size={18} aria-hidden="true" /></Link>}
     </div>
   </nav>
 }
+
 
