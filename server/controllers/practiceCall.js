@@ -18,7 +18,7 @@ module.exports = async function practiceCall(req, res) {
       gamesPlayed: { $add: ['$gamesPlayed', 1] },
       lastPlayed: '$$NOW'
     } },
-    { $set: { score: { $add: ['mcq', 'phishing', 'linkDecoder', 'practiceCall'].map(
+    { $set: { score: { $add: ['mcq', 'phishing', 'linkDecoder', 'practiceCall', 'privacy'].map(
       key => ({ $ifNull: ['$bestScores.' + key, 0] })
     ) } } }
   ], { new: true }).select('bestScores.practiceCall score')

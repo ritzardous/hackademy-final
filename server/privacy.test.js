@@ -1,0 +1,10 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { grade, cases } = require('./privacy')
+test('covering everything gives partial credit and exposed fields earn zero', () => {
+  assert.equal(grade(cases.map(item => item.hide)), 100)
+  assert.equal(grade(cases.map(() => [0,1,2,3])), 50)
+  assert.equal(grade(cases.map(() => [])), 0)
+  assert.equal(grade([]), null)
+  assert.equal(grade(cases.map(() => [0,9])), null)
+})

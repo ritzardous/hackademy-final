@@ -105,7 +105,7 @@ const updateScore = async (req, res) => {
   try {
     const { username, scoreToAdd, gameId } = req.body
 
-    if (gameId === 'practiceCall' || !username || scoreToAdd === undefined) {
+    if (gameId === 'privacy' || gameId === 'practiceCall' || !username || scoreToAdd === undefined) {
       return res.status(400).json({
         success: false,
         message: 'Please provide username and score to add',
@@ -128,7 +128,7 @@ const updateScore = async (req, res) => {
       user.gamesPlayed += 1;
       user.score = (user.bestScores.mcq || 0) + 
                    (user.bestScores.phishing || 0) + 
-                   (user.bestScores.linkDecoder || 0) + (user.bestScores.practiceCall || 0);
+                   (user.bestScores.linkDecoder || 0) + (user.bestScores.practiceCall || 0) + (user.bestScores.privacy || 0);
     } else {
       user.score += parseInt(scoreToAdd)
       user.gamesPlayed += 1

@@ -1,7 +1,7 @@
 import CyberArtwork from '../components/CyberArtwork'
 import React, { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Play, BookOpen, Phone } from 'lucide-react'
+import { Play, BookOpen, ScanEye, Phone } from 'lucide-react'
 import styles from '../styles/GamesHubPage.module.css'
 
 const GamesHubPage = ({ currentUser }) => {
@@ -32,7 +32,12 @@ const GamesHubPage = ({ currentUser }) => {
           <div className={styles.playButton}><Play className={styles.playButtonIcon} /> Try a practice call</div>
         </Link>
         
-        {/* Game 1: MCQ */}
+        <Link to="/before-you-post" className={styles.gameCard} style={{ background: '#ffce86' }}>
+          <div className={styles.iconWrapper}><ScanEye size={46}/></div>
+          <h2 className={styles.gameTitle}>Before You Post</h2>
+          <p className={styles.gameDescription}>Cover private details on tickets, receipts and photos. Can you keep the useful bits visible?</p>
+          <div className={styles.playButton}><Play className={styles.playButtonIcon}/> Play five rounds</div>
+        </Link>
         <Link to="/game" className={styles.gameCard}>
           <div className={styles.iconWrapper}>
             <CyberArtwork kind="arcade" className={styles.gameIcon} />

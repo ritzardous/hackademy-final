@@ -1,4 +1,5 @@
 import { userAPI } from './utils/api'
+import PrivacyGame from './pages/PrivacyGame'
 import PracticeCall from './pages/PracticeCall'
 import React, { useState, useEffect } from 'react'
 import {
@@ -96,7 +97,8 @@ function App() {
               <Route path='/radar' element={<RadarPage />} />
               {guides.map(guide => (
                 <Route key={guide.slug} path={'/learn/' + guide.slug} element={<ThreatGuide guide={guide} />} />
-              ))}<Route path="/practice-call" element={<PracticeCall currentUser={currentUser} />} />
+              ))}<Route path="/before-you-post" element={<PrivacyGame />} />
+              <Route path="/practice-call" element={<PracticeCall currentUser={currentUser} />} />
               <Route
                 path='/games'
                 element={<GamesHubPage currentUser={currentUser} />}

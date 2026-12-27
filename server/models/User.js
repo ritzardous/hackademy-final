@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema(
     },
     // Track best completed score per game type to prevent cumulative abuse
     bestScores: {
+      privacy: { type: Number, default: 0 },
       practiceCall: { type: Number, default: 0 },
       mcq: { type: Number, default: 0 },
       phishing: { type: Number, default: 0 },

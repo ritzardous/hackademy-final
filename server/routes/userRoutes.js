@@ -18,6 +18,9 @@ router.post('/user/logout', logoutUser)
 router.get('/user/:username', getUserByUsername)
 
 // Score routes
+const privacy = require('../privacy')
+router.get('/privacy', (req,res) => res.json(privacy.cases))
+router.post('/privacy', privacy.postGame)
 router.post('/practice-call', require('../controllers/practiceCall'))
 router.post('/score', updateScore)
 

@@ -25,6 +25,8 @@ api.interceptors.request.use(config => {
 })
 
 export const userAPI = {
+  privacyRounds: async () => (await api.get('/api/privacy')).data,
+  finishPrivacy: async answers => (await api.post('/api/privacy', { answers })).data,
   recovery: async description => (await api.post('/api/recovery', { description })).data,
   session: async () => (await api.get('/api/session')).data,
   practiceCall: async (username, outcome) => {
