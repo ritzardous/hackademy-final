@@ -7,6 +7,36 @@ export default function CyberArtwork({ kind = 'brand', className, ...props }) {
   const drawings = {
     brand: <><path d="M16 36 33 14h30l17 22v42H16Z" fill={ink} /><path d="m27 36 13-14h17l12 14-7 29H34Z" fill={purple}/><path d="M25 38h46v19H25Z" fill={ink}/><path d="M32 44h11v6H32zm21 0h11v6H53Z" fill={lime}/><path d="m34 65 14 12 14-12" fill="none" stroke={lime}/><path d="M7 27v-9h9m64 0h9v9M7 73v9h9m64 0h9v-9" fill="none" stroke={ink}/></>,
     bank: <><circle cx="48" cy="48" r="40" fill={purple}/><path d="m20 40 29-19 29 19v7H20Z" fill={ink}/><path d="m18 36 29-19 29 19v7H18Z" fill={paper}/><path d="M25 47h10v24H25zm18 0h10v24H43zm18 0h10v24H61Z" fill={paper}/><path d="M18 73h59v9H18Z" fill={lime}/><circle cx="48" cy="32" r="4" fill={ink}/></>,
+    refundCall: <>
+      <g transform="rotate(-10 40 49)">
+        <rect x="21" y="15" width="45" height="73" rx="8" fill={ink}/>
+        <rect x="17" y="10" width="45" height="73" rx="8" fill={paper}/>
+        <path d="M31 14h17l-2 4H33Z" fill={ink}/>
+        <path d="M23 23h33v45H23Z" fill={lime}/>
+        <path d="M29 32l6-2 4 8-4 3q2 6 9 9l3-5 8 4-2 7c-11 4-28-13-24-24Z" fill={paper}/>
+        <path d="M33 76h13" strokeLinecap="round"/>
+      </g>
+      <circle cx="70" cy="64" r="19" fill={ink}/>
+      <circle cx="67" cy="60" r="19" fill={paper}/>
+      <path d="M59 50h16m-16 6h16m-13-6c12 0 12 12 0 12h-2l12 10" strokeWidth="3"/>
+      <path d="M69 15q9 5 10 15M73 7q14 7 15 22M5 34l7 4M4 48l7-1" strokeWidth="3" strokeLinecap="round"/>
+    </>,
+    privatePost: <>
+      <g transform="rotate(-8 43 45)">
+        <rect x="14" y="20" width="61" height="64" fill={ink}/>
+        <rect x="10" y="15" width="61" height="64" fill={paper}/>
+        <path d="M17 23h47v30H17Z" fill={purple}/>
+        <circle cx="52" cy="32" r="5" fill={lime}/>
+        <path d="M17 53l15-18 10 11 7-6 15 13Z" fill={lime}/>
+        <path d="M18 61h29m-29 9h19" strokeWidth="4"/>
+      </g>
+      <path d="M51 52h36v13q0 14-18 24-18-10-18-24Z" fill={ink}/>
+      <path d="M48 48h36v13q0 14-18 24-18-10-18-24Z" fill={purple}/>
+      <rect x="55" y="58" width="22" height="13" rx="2" fill={ink}/>
+      <path d="M59 59v-4a7 7 0 0 1 14 0v4" strokeWidth="3"/>
+      <path d="M66 63v4" stroke={lime} strokeWidth="3"/>
+      <path d="M73 16l6-9m1 17 10-4" strokeWidth="3"/>
+    </>,
     arcade: <><path d="M21 39h54l12 39-13 7-17-18H42L26 85l-13-7Z" fill={ink}/><path d="M17 33h54l12 39-13 7-17-18H38L22 79l-13-7Z" fill={paper}/><path d="M29 42v18m-9-9h18" stroke={ink} strokeWidth="5"/><circle cx="61" cy="46" r="5" fill={purple}/><circle cx="70" cy="58" r="5" fill={lime}/><path d="M45 32V17h17V9" fill="none" stroke={ink}/><path d="m76 17 6-6m-1 16h8" stroke={ink}/></>,
     phishing: <><path d="M13 43h64v39H13Z" fill={ink}/><path d="M9 38h64v39H9Z" fill={paper}/><path d="m9 38 32 24 32-24" fill={purple}/><path d="M69 8v38c0 13-18 13-18 0v-8l-7 8" fill="none" stroke={ink} strokeWidth="5"/><circle cx="83" cy="24" r="9" fill={lime}/><path d="m17 66 10-8" stroke={ink}/></>,
     link: <><path d="M13 18h73v60H13Z" fill={ink}/><path d="M8 12h73v60H8Z" fill={paper}/><path d="M8 12h73v16H8Z" fill={purple}/><path d="M16 20h3m5 0h3m5 0h3" stroke={ink}/><path d="m28 48 9-9c11-10 23 4 13 14l-5 5m-8-9-6 6c-10 10 3 23 13 13l10-10" fill="none" stroke={ink} strokeWidth="5"/><path d="m68 60 15 19-12-1-5 11-5-3 5-11-10-4Z" fill={lime}/></>,

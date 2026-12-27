@@ -2,8 +2,40 @@ import CyberArtwork from '../components/CyberArtwork'
 import { userAPI } from '../utils/api'
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Play, BookOpen, ScanEye, Phone } from 'lucide-react'
+import { Play, BookOpen, Trophy, Star, ArrowUpRight } from 'lucide-react'
 import styles from '../styles/GamesHubPage.module.css'
+
+const games = [
+  ['practiceCall', 'UPI call'], ['privacy', 'Before You Post'], ['mcq', 'Knowledge'],
+  ['phishing', 'Phishing'], ['linkDecoder', 'Links']
+]
+
+function Scoreboard({ profile }) {
+  const mastered = games.filter(([id]) => profile.bestScores[id] === 100).length
+  return <section className={styles.board} aria-label="Arcade progress">
+    <div className={styles.total}>
+      <strong><Trophy size={18}/> Arcade score</strong>
+      <div>{profile.score}<small> / 500</small></div>
+    </div>
+    <div className={styles.breakdown}>
+      <div className={styles.summary}>
+        <strong><Star size={17} fill="currentColor"/> {mastered} of 5 mastered</strong>
+        <Link to="/leaderboard">Leaderboard <ArrowUpRight size={17}/></Link>
+      </div>
+      <div className={styles.meters}>
+        {games.map(([id, name]) => {
+          const best = profile.bestScores[id] || 0
+          return <div key={id}>
+            <div className={styles.track} role="meter" aria-label={name} aria-valuenow={best} aria-valuemin={0} aria-valuemax={100}>
+              <i style={{width: best + '%', background:best === 100 ? 'var(--lime)' : 'var(--purple)'}}/>
+            </div>
+            <span>{name}</span>
+          </div>
+        })}
+      </div>
+    </div>
+  </section>
+}
 
 const GamesHubPage = ({ currentUser }) => {
   const navigate = useNavigate()
@@ -29,26 +61,26 @@ const GamesHubPage = ({ currentUser }) => {
       <div className={styles.hubHeader}>
         <h1>@{currentUser}'s Arcade</h1>
         <p>Five games · 100 points each · Only your best round in each counts.</p>
-        {profile && <div className={styles.progress}>
-          <strong>Arcade score · {profile.score} / 500</strong>
-          <progress value={profile.score} max={500} aria-label="Arcade score"/>
-          <span>{Object.values(profile.bestScores).filter(value => value === 100).length} of 5 mastered</span>
-        </div>}
+        {profile && <Scoreboard profile={profile}/>}
       </div>
 
       <div className={styles.gamesGrid}>
         <Link to="/practice-call" className={styles.gameCard}>
-          <div className={styles.iconWrapper}><Phone size={44} /></div>
+          <div className={styles.iconWrapper}><CyberArtwork kind="refundCall" className={styles.gameIcon} /></div>
           <h2 className={styles.gameTitle}>UPI Practice Call</h2>
-          {profile && <span className={styles.best}>Best · {profile.bestScores.practiceCall || 0}/100</span>}
+          {profile && <span className={styles.best} data-mastered={profile.bestScores.practiceCall === 100}>
+            {profile.bestScores.practiceCall === 100 ? <><Star size={15} fill="currentColor"/> Mastered · 100</> : <>Best <b>{profile.bestScores.practiceCall || 0}/100</b></>}
+          </span>}
           <p className={styles.gameDescription}>A caller promises a ₹500 refund. Check the payment request and decide what to do at your own pace.</p>
           <div className={styles.playButton}><Play className={styles.playButtonIcon} /> Try a practice call</div>
         </Link>
         
         <Link to="/before-you-post" className={styles.gameCard} style={{ background: '#ffce86' }}>
-          <div className={styles.iconWrapper}><ScanEye size={46}/></div>
+          <div className={styles.iconWrapper}><CyberArtwork kind="privatePost" className={styles.gameIcon} /></div>
           <h2 className={styles.gameTitle}>Before You Post</h2>
-          {profile && <span className={styles.best}>Best · {profile.bestScores.privacy || 0}/100</span>}
+          {profile && <span className={styles.best} data-mastered={profile.bestScores.privacy === 100}>
+            {profile.bestScores.privacy === 100 ? <><Star size={15} fill="currentColor"/> Mastered · 100</> : <>Best <b>{profile.bestScores.privacy || 0}/100</b></>}
+          </span>}
           <p className={styles.gameDescription}>Cover private details on tickets, receipts and photos. Can you keep the useful bits visible?</p>
           <div className={styles.playButton}><Play className={styles.playButtonIcon}/> Play five rounds</div>
         </Link>
@@ -57,7 +89,9 @@ const GamesHubPage = ({ currentUser }) => {
             <CyberArtwork kind="arcade" className={styles.gameIcon} />
           </div>
           <h2 className={styles.gameTitle}>Knowledge Check</h2>
-          {profile && <span className={styles.best}>Best · {profile.bestScores.mcq || 0}/100</span>}
+          {profile && <span className={styles.best} data-mastered={profile.bestScores.mcq === 100}>
+            {profile.bestScores.mcq === 100 ? <><Star size={15} fill="currentColor"/> Mastered · 100</> : <>Best <b>{profile.bestScores.mcq || 0}/100</b></>}
+          </span>}
           <p className={styles.gameDescription}>
             Answer rapid-fire multiple choice questions about common cybersecurity threats, scams, and best practices.
           </p>
@@ -72,7 +106,9 @@ const GamesHubPage = ({ currentUser }) => {
             <CyberArtwork kind="phishing" className={styles.gameIcon} />
           </div>
           <h2 className={styles.gameTitle}>Phishing Simulator</h2>
-          {profile && <span className={styles.best}>Best · {profile.bestScores.phishing || 0}/100</span>}
+          {profile && <span className={styles.best} data-mastered={profile.bestScores.phishing === 100}>
+            {profile.bestScores.phishing === 100 ? <><Star size={15} fill="currentColor"/> Mastered · 100</> : <>Best <b>{profile.bestScores.phishing || 0}/100</b></>}
+          </span>}
           <p className={styles.gameDescription}>
             Analyze real-world emails and text messages to determine if they are legitimate communications or dangerous scams.
           </p>
@@ -87,7 +123,9 @@ const GamesHubPage = ({ currentUser }) => {
             <CyberArtwork kind="link" className={styles.gameIcon} />
           </div>
           <h2 className={styles.gameTitle}>The Link Decoder</h2>
-          {profile && <span className={styles.best}>Best · {profile.bestScores.linkDecoder || 0}/100</span>}
+          {profile && <span className={styles.best} data-mastered={profile.bestScores.linkDecoder === 100}>
+            {profile.bestScores.linkDecoder === 100 ? <><Star size={15} fill="currentColor"/> Mastered · 100</> : <>Best <b>{profile.bestScores.linkDecoder || 0}/100</b></>}
+          </span>}
           <p className={styles.gameDescription}>
             Hone your visual literacy. Spot the tiny differences between a safe website and a scammer's trap.
           </p>
