@@ -103,7 +103,7 @@ export default function LandingPage() {
     </section>
 
     <section className={styles.finalCta}><div className={styles.ctaCross} aria-hidden="true">✳</div><h2 data-reveal>The internet is wild.<br /><span>Be wilder.</span></h2><MagneticLink to="/games" className={styles.darkBtn}>Let’s play defense <ArrowUpRight size={23} /></MagneticLink></section>
-    <footer className={styles.footer}><Link to="/" className={styles.footerLogo}><Shield size={22} /> hackademy<span aria-hidden="true">✳</span></Link><div><Link to="/learn">Learn</Link><Link to="/games">Play</Link><Link to="/radar">Radar</Link><Link to="/recovery">Recovery</Link><a href="https://github.com/RiteshJha912" target="_blank" rel="noopener noreferrer">Made with <Heart size={12} /> by Ritzardous <ArrowUpRight size={13} /></a></div></footer>
+    <footer className={styles.footer}><Link to="/" className={styles.footerLogo}><Shield size={22} /> hackademy<span aria-hidden="true">✳</span></Link><div><Link to="/learn">Learn</Link><Link to="/games">Play</Link><Link to="/radar">Radar</Link><Link to="/recovery">Recovery</Link><a href="https://github.com/ritzardous" target="_blank" rel="noopener noreferrer">Made with <Heart size={12} /> by Ritzardous <ArrowUpRight size={13} /></a></div></footer>
   </div>
 }
 
