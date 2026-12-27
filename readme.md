@@ -8,25 +8,25 @@ Hackademy helps people in India recognise digital scams, practise decisions in f
 
 | Section | What it offers |
 | --- | --- |
-| [Learn](https://tryhackademy.vercel.app/learn) | 15 guides on topics including UPI scams, digital arrest, fake jobs, WhatsApp account takeover, and AI-assisted fraud. Newer articles include read-aloud support, exercises, and credited illustrations from Indian agencies and regulators. |
-| [Play](https://tryhackademy.vercel.app/games) | Five scored games. Knowledge Check asks five questions. Phishing Simulator and Link Decoder practise identifying suspicious content. UPI Practice Call simulates a refund call with optional sound. Before You Post lets you redact private details from fictional documents. |
+| [Learn](https://tryhackademy.vercel.app/learn) | 15 guides on topics including UPI scams, digital arrest, fake jobs, WhatsApp account takeover, and AI-assisted fraud such as cloned voices, deepfake stock tips, fake benefit announcements, and impersonated support chatbots. Newer articles include read-aloud support, exercises, and credited illustrations from Indian agencies and regulators. |
+| [Play](https://tryhackademy.vercel.app/games) | Five scored games. Knowledge Check asks five questions. Phishing Simulator and Link Decoder practise identifying suspicious content. UPI Practice Call simulates a refund call with an optional ringtone, spoken dialogue, and an incoming payment alert. Before You Post lets you redact private details from fictional documents. |
 | [Radar](https://tryhackademy.vercel.app/radar) | An India map and year-by-year headline playback, a global security feed, and a separate official figures view. |
 | [Recovery](https://tryhackademy.vercel.app/recovery) | Describe an incident in English, Hindi, or Hinglish, or choose what happened manually. Review the assessment, follow a checklist, and copy or open a reporting draft in email. |
 | [Leaderboard](https://tryhackademy.vercel.app/leaderboard) | Compare Arcade totals and see platform statistics. |
 
 ### Arcade scoring
 
-Each game contributes up to 100 points. The leaderboard adds your best completed score in each game for a maximum of 500. Knowledge Check awards 20 points per correct answer. Phishing and Link Decoder award a rounded percentage of correct answers. UPI Practice Call awards 100 for independently verifying the refund, 75 for declining the payment request, or zero for sending it. Before You Post grades first attempts and lets you correct your draft before moving on.
+Each game contributes up to 100 points. The leaderboard adds your best completed score in each game for a maximum of 500. Knowledge Check awards 20 points per correct answer. Phishing and Link Decoder award a rounded percentage of correct answers. UPI Practice Call awards 100 for independently verifying the refund, 75 for declining the payment request, or zero for sending it. Before You Post grades the first draft of each of five posts. Each draft earns 20 points if it hides exactly the private fields, 10 if it also hides useful details, or zero if private details remain visible. Corrections help you finish the exercise. The Arcade scoreboard shows all five bests and how many games you have mastered with a perfect score.
 
 The API grades submitted answers and checks possible call paths. The quiz also validates session ownership and question order. Scoring updates the personal best and total together. Recent round IDs prevent repeat saves from incrementing the game count within the retained history window. On first startup with the scoring migration, legacy per-game bests are capped at 100 and originals are retained.
 
 ### Radar sources
 
-Radar combines Google News search results with feeds from The Indian Express, The Hacker News, SecurityWeek, and CISA. Annual playback shades regions by sampled headline mentions. Saved headline data covers 2021–2026 and can play if the upstream feeds are unavailable. Global security headlines stay separate from the India map. The official figures view uses a cumulative Ministry of Home Affairs snapshot through February 2025. News coverage can include several headlines about the same incident.
+Radar combines Google News search results with feeds from The Indian Express, The Hacker News, SecurityWeek, and CISA. Annual playback shades regions by sampled headline mentions and features one story per month. Pause playback to browse headlines through the current month. Saved headline data covers 2021–2026 and can play if the upstream feeds are unavailable. Global security headlines stay separate from the India map. The official figures view uses a cumulative Ministry of Home Affairs snapshot through February 2025. News coverage can include several headlines about the same incident.
 
 ### Recovery Coach
 
-AI analysis uses Groq to suggest structured risk labels and account details. Users can edit the assessment before the app builds a plan from reviewed instructions and fixed official links. Without a key, or if the provider is unavailable or rate-limited, manual assessment still works. The manual option keeps answers in the browser. AI analysis sends the description to Groq after removing numbers and common link patterns. Leave out names, passwords, codes, and account details. Contact actions open links or drafts for the user to review.
+AI analysis uses Groq to suggest structured risk labels and account details. Users can edit the assessment before the app builds a plan from reviewed instructions and fixed official links. Without a key, or if the provider is unavailable or rate-limited, manual assessment still works. The manual option keeps answers in the browser. AI analysis sends the description to Groq after removing numbers and common link patterns. Leave out names, passwords, codes, and account details. The plan includes an incident-specific reporting draft, official contact options, and a checklist you can print or save as a PDF. Done, thanks closes the plan and offers a way back to it.
 
 ## Local development
 
@@ -60,7 +60,7 @@ Open http://localhost:3000. For the production frontend build, set REACT_APP_BAC
 
 The production React frontend is hosted on Vercel and the Express API on Render. Both deploy from main. The Vercel client configuration rewrites application routes to the SPA entry point so direct links work. Set REACT_APP_BACKEND_URL on the frontend and set MONGODB_URI, FRONTEND_URL, and the optional GROQ_API_KEY on the Render Web Service.
 
-After publishing, check both services independently. Sign in, open the Arcade, and confirm Radar and Recovery load through the configured backend.
+After publishing, check both services independently. Sign in and check that the Arcade loads five personal bests. Start a Radar replay and check whether it is using live or saved coverage. If Groq is configured, test a fictional incident to confirm the AI assessment works in addition to the manual flow.
 
 ## Checks
 
