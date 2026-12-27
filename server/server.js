@@ -9,7 +9,7 @@ const userRoutes = require('./routes/userRoutes')
 const gameRoutes = require('./routes/gameRoutes')
 
 // Connect to database
-connectDB()
+const databaseReady = connectDB()
 
 const app = express()
 
@@ -83,10 +83,8 @@ app.use((req, res) => {
 
 const PORT = process.env.PORT || 5000
 
-app.listen(PORT, () => {
+databaseReady.then(() => app.listen(PORT, () => {
   console.log(
     `Server running in ${process.env.NODE_ENV} mode on port ${PORT}`.yellow.bold
   )
-})
-
-
+}))

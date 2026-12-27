@@ -45,18 +45,7 @@ function grade(answers) {
 async function postGame(req, res) {
   const points = grade(req.body.answers)
   if (points === null) return res.sendStatus(400)
-  const User = require('./models/User')
-  const player = await User.findByIdAndUpdate(req.player._id, [
-    { $set: {
-      'bestScores.privacy': { $max: [points, { $ifNull: ['$bestScores.privacy', 0] }] },
-      gamesPlayed: { $add: ['$gamesPlayed', 1] }, lastPlayed: '$$NOW'
-    } },
-    { $set: { score: { $add: ['mcq','phishing','linkDecoder','practiceCall','privacy'].map(
-      id => ({ $ifNull: ['$bestScores.' + id, 0] })
-    ) } } }
-  ], { new: true }).select('score bestScores.privacy')
-  if (!player) return res.sendStatus(401)
-  res.json({ points, best: player.bestScores.privacy, total: player.score })
+  res.json(await require('./arcade').award(req.player, 'privacy', points, req.body.roundId))
 }
 
 module.exports = { cases, grade, postGame }

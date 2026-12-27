@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { userAPI } from '../utils/api'
+import { userAPI, newRound } from '../utils/api'
 import styles from '../styles/GamePage.module.css'
 import QuitDialog from '../components/QuitDialog'
 import {
@@ -19,12 +19,14 @@ import {
 
 const LinkDecoderGamePage = ({ currentUser }) => {
   const [currentScenario, setCurrentScenario] = useState(0)
+  const [roundId, setRoundId] = useState(newRound)
+  const [answers, setAnswers] = useState([])
+  const [receipt, setReceipt] = useState(null)
   const [score, setScore] = useState(0)
   const [showResult, setShowResult] = useState(false)
   const [selectedLink, setSelectedLink] = useState(null)
   const [showFeedback, setShowFeedback] = useState(false)
   const [streak, setStreak] = useState(0)
-  const [bonusPoints, setBonusPoints] = useState(0)
   const [gameCompleted, setGameCompleted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [showQuitConfirm, setShowQuitConfirm] = useState(false)
@@ -118,20 +120,13 @@ const LinkDecoderGamePage = ({ currentUser }) => {
     setShowFeedback(true)
 
     const isCorrect = scenarios[currentScenario].options[index].isLegit
+    setAnswers([...answers, index])
     if (isCorrect) {
-      let earnedPoints = scenarios[currentScenario].points
-      let bonus = 0
-
-      if (streak >= 1 && Math.random() > 0.70) {
-        bonus = Math.floor(Math.random() * 10) + 5
-        setBonusPoints(bonus)
-      }
-
-      setScore(score + earnedPoints + bonus)
+      const hits = Math.round(score * scenarios.length / 100) + 1
+      setScore(Math.round(hits * 100 / scenarios.length))
       setStreak(prev => prev + 1)
     } else {
       setStreak(0)
-      setBonusPoints(0)
     }
   }
 
@@ -140,13 +135,12 @@ const LinkDecoderGamePage = ({ currentUser }) => {
       setCurrentScenario(currentScenario + 1)
       setSelectedLink(null)
       setShowFeedback(false)
-      setBonusPoints(0)
     } else {
       setLoading(true)
       try {
-        if (score > 0) {
-          await userAPI.updateScore(currentUser, score, 'linkDecoder')
-        }
+        const result = await userAPI.updateScore(currentUser, answers, 'linkDecoder', roundId)
+        setReceipt(result)
+        setScore(result.points)
         setGameCompleted(true)
         setShowResult(true)
       } catch (error) {
@@ -161,17 +155,19 @@ const LinkDecoderGamePage = ({ currentUser }) => {
 
   const resetGame = () => {
     setCurrentScenario(0)
+    setAnswers([])
+    setRoundId(newRound())
+    setReceipt(null)
     setScore(0)
     setShowResult(false)
     setSelectedLink(null)
     setShowFeedback(false)
     setStreak(0)
-    setBonusPoints(0)
     setGameCompleted(false)
   }
 
   const getScoreMessage = () => {
-    const maxScore = scenarios.reduce((acc, curr) => acc + curr.points, 0)
+    const maxScore = 100
     const percentage = (score / maxScore) * 100
     if (percentage === 100) return "Flawless! You can spot a fake link from a mile away."
     if (percentage >= 70) return "Good eyes! Just remember to always check the root domain."
@@ -181,7 +177,7 @@ const LinkDecoderGamePage = ({ currentUser }) => {
   if (!currentUser) return <div>Redirecting...</div>
 
   if (showResult) {
-    const maxScore = scenarios.reduce((acc, curr) => acc + curr.points, 0)
+    const maxScore = 100
     return (
       <div className={styles.gamePage}>
         <div className={styles.ambientLight} />
@@ -211,7 +207,7 @@ const LinkDecoderGamePage = ({ currentUser }) => {
           </div>
           {gameCompleted && (
             <div className={styles.completionNote}>
-              <CheckCircle className={styles.icon} /> Training logged in your profile!
+              <CheckCircle className={styles.icon} /> {receipt ? 'Best ' + receipt.best + '/100 · Arcade ' + receipt.total + '/500' : 'Score not saved. Check your connection.'}
             </div>
           )}
         </div>
@@ -231,7 +227,7 @@ const LinkDecoderGamePage = ({ currentUser }) => {
 
       <div className={styles.gameContainer}>
         {!showResult && (
-          <button 
+          <button
             onClick={() => setShowQuitConfirm(true)} className={styles.backButton}
           >
             <ArrowLeft size={20} /> Back
@@ -248,12 +244,12 @@ const LinkDecoderGamePage = ({ currentUser }) => {
                   🔥 {streak} Streak!
                 </span>
               )}
-              <span>Score: {score}</span>
+              <span>Score: {score} / 100</span>
             </div>
           </div>
           <div className={styles.progressBar}>
-            <div 
-              className={styles.progressFill} 
+            <div
+              className={styles.progressFill}
               style={{ width: `${(currentScenario / scenarios.length) * 100}%` }}
             ></div>
           </div>
@@ -288,11 +284,7 @@ const LinkDecoderGamePage = ({ currentUser }) => {
             <div className={styles.feedbackTitle}>
               {isCorrect ? <ShieldCheck size={24} /> : <AlertTriangle size={24} />}
               {isCorrect ? 'Correct! Safe Link Identified.' : 'Danger! That was a Trap.'}
-              {isCorrect && bonusPoints > 0 && (
-                <span className={styles.bonusBadge}>
-                  +{bonusPoints} Bonus! 🎁
-                </span>
-              )}
+
             </div>
             <p className={styles.feedbackText}>{scenario.explanation}</p>
           </div>

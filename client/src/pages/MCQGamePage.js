@@ -21,13 +21,13 @@ const MCQGamePage = ({ currentUser }) => {
   const [questions, setQuestions] = useState([])
   const [sessionId, setSessionId] = useState(null)
   const [currentQuestion, setCurrentQuestion] = useState(0)
+  const [receipt, setReceipt] = useState(null)
   const [score, setScore] = useState(0)
   const [showResult, setShowResult] = useState(false)
   const [selectedAnswer, setSelectedAnswer] = useState('')
   const [showFeedback, setShowFeedback] = useState(false)
   const [isCorrect, setIsCorrect] = useState(null)
   const [streak, setStreak] = useState(0)
-  const [bonusPoints, setBonusPoints] = useState(0)
   const [explanation, setExplanation] = useState('')
   const [correctOptionText, setCorrectOptionText] = useState('')
   const [timeRemaining, setTimeRemaining] = useState(0)
@@ -37,7 +37,7 @@ const MCQGamePage = ({ currentUser }) => {
   const [startError, setStartError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [showQuitConfirm, setShowQuitConfirm] = useState(false)
-  
+
   const timerRef = useRef()
   const navigate = useNavigate()
 
@@ -52,12 +52,12 @@ const MCQGamePage = ({ currentUser }) => {
         setSessionId(resp.data.sessionId)
         setCurrentQuestion(0)
         setScore(0)
+        setReceipt(null)
         setShowResult(false)
         setSelectedAnswer('')
         setShowFeedback(false)
         setIsCorrect(null)
         setStreak(0)
-        setBonusPoints(0)
         setGameCompleted(false)
         setTimeRemaining(resp.data.questions[0].timeLimit)
         setTimeTakenForQuestion(0)
@@ -102,7 +102,6 @@ const MCQGamePage = ({ currentUser }) => {
         setIsCorrect(resp.data.isCorrect)
         setScore(prev => prev + resp.data.pointsEarned)
         setStreak(resp.data.streak)
-        setBonusPoints(resp.data.streakBonus + resp.data.timeBonus)
         setExplanation(resp.data.explanation)
         setCorrectOptionText(resp.data.correctOption)
       }
@@ -147,7 +146,6 @@ const MCQGamePage = ({ currentUser }) => {
       setSelectedAnswer('')
       setShowFeedback(false)
       setIsCorrect(null)
-      setBonusPoints(0)
       setTimeRemaining(questions[currentQuestion + 1].timeLimit)
       setTimeTakenForQuestion(0)
     } else {
@@ -158,8 +156,12 @@ const MCQGamePage = ({ currentUser }) => {
   const finishQuiz = async (isQuit = false) => {
     setLoading(true)
     try {
-      await gameAPI.finishGame(sessionId, isQuit)
-      
+      const result = await gameAPI.finishGame(sessionId, isQuit)
+      if (!isQuit) {
+        setReceipt(result.sessionResults)
+        setScore(result.sessionResults.scoreEarned)
+      }
+
       if (isQuit) {
         navigate('/games')
         return
@@ -183,8 +185,8 @@ const MCQGamePage = ({ currentUser }) => {
   }
 
   const getScoreMessage = () => {
-    if (score > 200) return "Excellent! You're a cybersecurity expert!"
-    if (score > 100)
+    if (score === 100) return "Excellent! You're a cybersecurity expert!"
+    if (score >= 60)
       return 'Good job! You have solid cybersecurity knowledge.'
     if (score > 0)
       return 'Not bad! Consider studying more cybersecurity concepts.'
@@ -219,7 +221,7 @@ const MCQGamePage = ({ currentUser }) => {
           <div className={styles.scoreDisplay}>
             <div className={styles.finalScore}>
               <span className={styles.scoreLabel}>Final Score:</span>
-              <span className={styles.scoreValue}>{score}</span>
+              <span className={styles.scoreValue}>{score} / 100</span>
             </div>
           </div>
 
@@ -245,8 +247,7 @@ const MCQGamePage = ({ currentUser }) => {
 
           {gameCompleted && (
             <div className={styles.completionNote}>
-              <CheckCircle className={styles.icon} /> Score has been saved to
-              your profile!
+              <CheckCircle className={styles.icon} /> {receipt ? 'Best ' + receipt.best + '/100 · Arcade ' + receipt.total + '/500' : 'Score not saved. Check your connection.'}
             </div>
           )}
         </div>
@@ -265,7 +266,7 @@ const MCQGamePage = ({ currentUser }) => {
 
       <div className={styles.gameContainer}>
         {!showResult && (
-          <button 
+          <button
             onClick={() => setShowQuitConfirm(true)} className={styles.backButton}
           >
             <ArrowLeft size={20} /> Back
@@ -289,7 +290,7 @@ const MCQGamePage = ({ currentUser }) => {
                   🔥 {streak} Streak!
                 </span>
               )}
-              <span>Score: {score}</span>
+              <span>Score: {score} / 100</span>
             </div>
           </div>
           <div className={styles.progressBar}>
@@ -313,7 +314,7 @@ const MCQGamePage = ({ currentUser }) => {
         <div className={styles.optionsContainer}>
           {question.options.map((option, index) => {
             let optionStyles = `${styles.optionButton}`
-            
+
             // Add visual feedback to clicked buttons AFTER backend evaluation
             if (showFeedback && !submitting) {
               if (option === correctOptionText) {
@@ -356,11 +357,7 @@ const MCQGamePage = ({ currentUser }) => {
                 <><ShieldAlert size={20} /> Incorrect</>
               )}
 
-              {isCorrect && bonusPoints > 0 && (
-                <span className={styles.bonusBadge}>
-                  +{bonusPoints} Bonus! 🎁 Time & Streak
-                </span>
-              )}
+
             </h4>
             <p className={styles.feedbackText}>{explanation}</p>
           </div>

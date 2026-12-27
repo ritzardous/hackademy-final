@@ -16,7 +16,7 @@ const startGameSession = async (req, res) => {
   try {
     const { username, gameType } = req.body;
     
-    if (!username || !gameType || !questionData[gameType]) {
+    if (!username || !gameType || gameType !== 'mcq') {
       return res.status(400).json({ success: false, message: 'Invalid start payload' })
     }
 
@@ -40,7 +40,7 @@ const startGameSession = async (req, res) => {
         id: q.id,
         question: q.question,
         options: shuffledOptions,
-        points: q.points,
+        points: 20,
         difficulty: q.difficulty,
         timeLimit: timeLimit,
       }
@@ -90,45 +90,27 @@ const submitAnswer = async (req, res) => {
 
     const masterQuestions = questionData[session.gameType];
     const qBase = masterQuestions.find(mq => mq.id === questionId);
-    if (!qBase) {
-      return res.status(400).json({ success: false, message: 'Question not found' })
+    const current = session.questions[session.history.length]
+    if (!qBase || current?.id !== questionId || (selectedOption !== '__TIMEOUT__' && !current.options.includes(selectedOption))) {
+      return res.status(400).json({ success: false, message: 'Answer the current question' })
     }
-
-    const isCorrect = selectedOption === qBase.options[qBase.correct];
-    const timeUsed = isNaN(timeTaken) ? 0 : Number(timeTaken);
-
-    let earned = 0;
-    let bonus = 0;
-    let timeBonus = 0;
+    const isCorrect = selectedOption === qBase.options[qBase.correct]
+    const timeUsed = Math.min(current.timeLimit, Math.max(0, Number(timeTaken) || 0))
+    const earned = isCorrect ? 20 : 0
 
     if (isCorrect) {
-      earned = qBase.points;
-      
-      if (qBase.difficulty === 'medium') earned = Math.floor(earned * 1.2);
-      if (qBase.difficulty === 'hard') earned = Math.floor(earned * 1.5);
-
-      let baseTime = 90;
-      if (qBase.difficulty === 'medium') baseTime = 120;
-      if (qBase.difficulty === 'hard') baseTime = 150;
-      
-      let timeLeft = Math.max(0, baseTime - timeUsed);
-      timeBonus = Math.floor((timeLeft / baseTime) * (earned * 0.5));
-      
       session.streak += 1;
       if (session.streak > session.longestStreak) {
         session.longestStreak = session.streak;
       }
 
-      const streakBonusCapped = Math.min((session.streak - 1) * 0.1, 0.3);
-      bonus = Math.floor(earned * streakBonusCapped);
-      
       session.correctAnswers += 1;
     } else {
       session.streak = 0;
       session.incorrectAnswers += 1;
     }
 
-    const finalPoints = earned + timeBonus + bonus;
+    const finalPoints = earned;
 
     session.score += finalPoints;
     session.totalAttempted += 1;
@@ -153,8 +135,8 @@ const submitAnswer = async (req, res) => {
         correctOption: qBase.options[qBase.correct],
         streak: session.streak,
         basePoints: earned,
-        timeBonus,
-        streakBonus: bonus
+        timeBonus: 0,
+        streakBonus: 0
       }
     });
 
@@ -168,49 +150,24 @@ const finishGameSession = async (req, res) => {
   try {
     const { sessionId, isQuit } = req.body;
 
-    const session = await GameSession.findOne({ _id: sessionId, userId: req.player._id }).populate('userId');
-    if (!session || session.status !== 'active') {
-      return res.status(400).json({ success: false, message: 'Session invalid or already closed' })
+    const session = await GameSession.findOne({ _id: sessionId, userId: req.player._id })
+    if (!session || session.questions.length !== 5 || session.status === 'quit' || (!isQuit && session.history.length !== session.questions.length)) {
+      return res.status(400).json({ success:false, message:'Round incomplete or closed' })
     }
-
-    session.status = isQuit ? 'quit' : 'completed';
-    await session.save();
-
-    const user = session.userId; // Thanks to populate
-    
-    // Only process stats and scores if the user successfully completed the game
-    if (!isQuit) {
-       user.gamesPlayed += 1; 
-       user.totalQuestionsAttempted += session.totalAttempted;
-       user.correctAnswers += session.correctAnswers;
-       user.incorrectAnswers += session.incorrectAnswers;
-       user.totalResponseTime += session.totalDuration;
-       user.totalQuizDuration += session.totalDuration;
-
-       if (session.longestStreak > user.longestStreak) {
-         user.longestStreak = session.longestStreak;
-       }
-
-       // Core Rule: Only one final max score per game type counts
-       const gameId = session.gameType; // 'mcq', 'phishing', or 'linkDecoder'
-       if (user.bestScores && user.bestScores[gameId] !== undefined) {
-          if (session.score > user.bestScores[gameId]) {
-             user.bestScores[gameId] = session.score;
-          }
-       }
-
-       // Recalculate total global score based purely on individual bests
-       user.score = (user.bestScores.mcq || 0) + 
-                    (user.bestScores.phishing || 0) + 
-                    (user.bestScores.linkDecoder || 0) + (user.bestScores.practiceCall || 0) + (user.bestScores.privacy || 0);
-
-       user.lastPlayed = new Date();
-       await user.save();
+    if (session.status === 'active') {
+      session.status = isQuit ? 'quit' : 'completed'
+      session.score = session.history.filter(item => item.isCorrect).length * 20
+      await session.save()
     }
-
+    const result = session.status === 'completed' ? await require('../arcade').award(req.player, 'mcq', session.score, String(session._id), {
+      totalQuestionsAttempted: session.totalAttempted, correctAnswers: session.correctAnswers,
+      incorrectAnswers: session.incorrectAnswers, totalResponseTime: session.totalDuration,
+      totalQuizDuration: session.totalDuration, longestStreak: session.longestStreak
+    }) : {}
     res.status(200).json({
       success: true,
       sessionResults: {
+        ...result,
         scoreEarned: session.score,
         correct: session.correctAnswers,
         incorrect: session.incorrectAnswers,

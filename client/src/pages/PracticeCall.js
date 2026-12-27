@@ -1,6 +1,6 @@
 import useCallAudio from './useCallAudio'
 import React, { useEffect, useState } from 'react'
-import { userAPI } from '../utils/api'
+import { userAPI, newRound } from '../utils/api'
 import { Link } from 'react-router-dom'
 import { Phone, PhoneOff, Volume2, UserRound, Smartphone, RotateCcw, ArrowUpRight, Bell, Wifi, BatteryFull, Signal, VolumeX, PhoneIncoming } from 'lucide-react'
 import s from './PracticeCall.module.css'
@@ -93,10 +93,12 @@ export default function PracticeCall({ currentUser }) {
 }
 
 export function CallRound({ currentUser }) {
+  const [path, setPath] = useState(['incoming'])
+  const [roundId, newAttempt] = useState(newRound)
   const [score, setScore] = useState(null)
-  function save(outcome) {
+  function save(outcome, route = path) {
     setScore('saving')
-    userAPI.practiceCall(currentUser, outcome).then(setScore).catch(() => setScore('error'))
+    userAPI.practiceCall(currentUser, outcome, roundId, route).then(setScore).catch(() => setScore('error'))
   }
   const [step, setStep] = useState('incoming')
   const scene = scenes[step]
@@ -136,8 +138,11 @@ export function CallRound({ currentUser }) {
 
   function choose(next) {
     voice?.cancel()
-    if (next === 'incoming' || next === 'offline') setScore(null)
-    if (!scenes[next].choices) save(next)
+    if (next === 'incoming' || next === 'offline') { setScore(null); newAttempt(newRound()) }
+    const route = next === 'incoming' ? ['incoming'] : !scenes[step].choices && next === 'offline'
+      ? ['incoming', 'offer', 'pending', 'offline'] : [...path, next]
+    setPath(route)
+    if (!scenes[next].choices) save(next, route)
     stop()
     ring(false)
     if (next === 'incoming') deliver(false)
@@ -200,7 +205,7 @@ export function CallRound({ currentUser }) {
               <div role="status">
                 {score === 'saving' && 'Saving score…'}
                 {score === 'error' && <button onClick={() => save(step)}>Score not saved. Retry</button>}
-                {score?.best !== undefined && <strong>{score.points}/100 points · Best {score.best} · Total {score.total}</strong>}
+                {score?.best !== undefined && <strong>{score.points}/100 points · Best {score.best} · Arcade {score.total}/500</strong>}
               </div>
               {step === 'approved' && <Link to="/recovery?practice=1">Practise recovery steps ↗</Link>}
               <Link to="/leaderboard">Leaderboard</Link>

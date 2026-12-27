@@ -102,64 +102,19 @@ const createUser = async (req, res) => {
 // @route   POST /api/score
 // @access  Public
 const updateScore = async (req, res) => {
-  try {
-    const { username, scoreToAdd, gameId } = req.body
-
-    if (gameId === 'privacy' || gameId === 'practiceCall' || !username || scoreToAdd === undefined) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please provide username and score to add',
-      })
-    }
-
-    const user = await User.findOne({ username: username.toLowerCase() })
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      })
-    }
-
-    if (gameId && user.bestScores && user.bestScores[gameId] !== undefined) {
-      if (scoreToAdd > user.bestScores[gameId]) {
-         user.bestScores[gameId] = scoreToAdd;
-      }
-      user.gamesPlayed += 1;
-      user.score = (user.bestScores.mcq || 0) + 
-                   (user.bestScores.phishing || 0) + 
-                   (user.bestScores.linkDecoder || 0) + (user.bestScores.practiceCall || 0) + (user.bestScores.privacy || 0);
-    } else {
-      user.score += parseInt(scoreToAdd)
-      user.gamesPlayed += 1
-    }
-
-    user.lastPlayed = new Date()
-    await user.save()
-
-    res.status(200).json({
-      success: true,
-      message: 'Score updated successfully',
-      data: user,
-    })
-  } catch (error) {
-    console.error(error)
-    res.status(500).json({
-      success: false,
-      message: 'Server Error',
-    })
-  }
+  const { grade, award } = require('../arcade')
+  const { gameId, answers, roundId } = req.body
+  const points = grade(gameId, answers)
+  if (points === null) return res.status(400).json({ message: 'Submit a complete set of answers' })
+  res.json(await award(req.player, gameId, points, roundId))
 }
 
-// @desc    Get leaderboard
-// @route   GET /api/leaderboard
-// @access  Public
 const getLeaderboard = async (req, res) => {
   try {
     const limit = parseInt(req.query.limit) || 50
 
     const users = await User.find({})
-      .sort({ score: -1, lastPlayed: -1 })
+      .sort({ score: -1, username: 1 })
       .limit(limit)
       .select('username score gamesPlayed lastPlayed')
 
@@ -229,7 +184,7 @@ const getStats = async (req, res) => {
     
     const activeUsersCount = await User.countDocuments({ isActive: true })
 
-    const topPlayer = await User.findOne().sort({ score: -1 })
+    const topPlayer = await User.findOne().sort({ score: -1, username: 1 })
 
     res.status(200).json({
       success: true,

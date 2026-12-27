@@ -110,6 +110,7 @@ const LeaderboardPage = ({ currentUser }) => {
   return (
     <div className={styles.leaderboardPage}>
       <div className={styles.leaderboardHeader}>
+        <strong>Arcade · Best of each game · 500 points possible</strong>
         <h2>
           <CyberArtwork kind="trophy" className={styles.headerIcon} /> Our Learning Leaders
         </h2>

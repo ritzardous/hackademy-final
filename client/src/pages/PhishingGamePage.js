@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { userAPI } from '../utils/api'
+import { userAPI, newRound } from '../utils/api'
 import styles from '../styles/GamePage.module.css'
 import QuitDialog from '../components/QuitDialog'
 import {
@@ -21,12 +21,14 @@ import {
 
 const PhishingGamePage = ({ currentUser }) => {
   const [currentQuestion, setCurrentQuestion] = useState(0)
+  const [roundId, setRoundId] = useState(newRound)
+  const [answers, setAnswers] = useState([])
+  const [receipt, setReceipt] = useState(null)
   const [score, setScore] = useState(0)
   const [showResult, setShowResult] = useState(false)
   const [selectedAnswer, setSelectedAnswer] = useState(null)
   const [showFeedback, setShowFeedback] = useState(false)
   const [streak, setStreak] = useState(0)
-  const [bonusPoints, setBonusPoints] = useState(0)
   const [gameCompleted, setGameCompleted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [showQuitConfirm, setShowQuitConfirm] = useState(false)
@@ -128,20 +130,13 @@ const PhishingGamePage = ({ currentUser }) => {
     setShowFeedback(true)
 
     const isCorrect = answerIsPhishing === scenarios[currentQuestion].isPhishing
+    setAnswers([...answers, answerIsPhishing])
     if (isCorrect) {
-      let earnedPoints = scenarios[currentQuestion].points
-      let bonus = 0
-
-      if (streak >= 1 && Math.random() > 0.70) {
-        bonus = Math.floor(Math.random() * 10) + 5
-        setBonusPoints(bonus)
-      }
-
-      setScore(score + earnedPoints + bonus)
+      const hits = Math.round(score * scenarios.length / 100) + 1
+      setScore(Math.round(hits * 100 / scenarios.length))
       setStreak(prev => prev + 1)
     } else {
       setStreak(0)
-      setBonusPoints(0)
     }
   }
 
@@ -150,13 +145,12 @@ const PhishingGamePage = ({ currentUser }) => {
       setCurrentQuestion(currentQuestion + 1)
       setSelectedAnswer(null)
       setShowFeedback(false)
-      setBonusPoints(0)
     } else {
       setLoading(true)
       try {
-        if (score > 0) {
-          await userAPI.updateScore(currentUser, score, 'phishing')
-        }
+        const result = await userAPI.updateScore(currentUser, answers, 'phishing', roundId)
+        setReceipt(result)
+        setScore(result.points)
         setGameCompleted(true)
         setShowResult(true)
       } catch (error) {
@@ -171,17 +165,19 @@ const PhishingGamePage = ({ currentUser }) => {
 
   const resetGame = () => {
     setCurrentQuestion(0)
+    setAnswers([])
+    setRoundId(newRound())
+    setReceipt(null)
     setScore(0)
     setShowResult(false)
     setSelectedAnswer(null)
     setShowFeedback(false)
     setStreak(0)
-    setBonusPoints(0)
     setGameCompleted(false)
   }
 
   const getScoreMessage = () => {
-    const maxScore = scenarios.reduce((acc, curr) => acc + curr.points, 0)
+    const maxScore = 100
     const percentage = (score / maxScore) * 100
     if (percentage === 100) return "Perfect! You have a hawkeye for scams."
     if (percentage >= 70) return "Great job! You made mostly safe choices."
@@ -191,7 +187,7 @@ const PhishingGamePage = ({ currentUser }) => {
   if (!currentUser) return <div>Redirecting...</div>
 
   if (showResult) {
-    const maxScore = scenarios.reduce((acc, curr) => acc + curr.points, 0)
+    const maxScore = 100
     return (
       <div className={styles.gamePage}>
         <div className={styles.ambientLight} />
@@ -221,7 +217,7 @@ const PhishingGamePage = ({ currentUser }) => {
           </div>
           {gameCompleted && (
             <div className={styles.completionNote}>
-              <CheckCircle className={styles.icon} /> Score saved to profile!
+              <CheckCircle className={styles.icon} /> {receipt ? 'Best ' + receipt.best + '/100 · Arcade ' + receipt.total + '/500' : 'Score not saved. Check your connection.'}
             </div>
           )}
         </div>
@@ -241,7 +237,7 @@ const PhishingGamePage = ({ currentUser }) => {
 
       <div className={styles.gameContainer}>
         {!showResult && (
-          <button 
+          <button
             onClick={() => setShowQuitConfirm(true)} className={styles.backButton}
           >
             <ArrowLeft size={20} /> Back
@@ -258,12 +254,12 @@ const PhishingGamePage = ({ currentUser }) => {
                   🔥 {streak} Streak!
                 </span>
               )}
-              <span>Score: {score}</span>
+              <span>Score: {score} / 100</span>
             </div>
           </div>
           <div className={styles.progressBar}>
-            <div 
-              className={styles.progressFill} 
+            <div
+              className={styles.progressFill}
               style={{ width: `${(currentQuestion / scenarios.length) * 100}%` }}
             ></div>
           </div>
@@ -271,7 +267,7 @@ const PhishingGamePage = ({ currentUser }) => {
 
         <div className={styles.questionContainer}>
           <h3 className={styles.questionText}>Analyze this message. Is it a scam?</h3>
-          <div className={styles.questionPoints}>Worth {scenario.points} points</div>
+          <div className={styles.questionPoints}>Each correct answer counts equally</div>
         </div>
 
         <div className={styles.messageContainer}>
@@ -300,14 +296,14 @@ const PhishingGamePage = ({ currentUser }) => {
 
         {!showFeedback ? (
           <div className={styles.optionsContainer}>
-            <button 
+            <button
               className={`${styles.optionButton} ${styles.legit}`}
               onClick={() => handleAnswer(false)}
             >
               <ShieldCheck className={styles.optionIcon} color="#10b981" />
               <span>It's Legitimate</span>
             </button>
-            <button 
+            <button
               className={`${styles.optionButton} ${styles.phishing}`}
               onClick={() => handleAnswer(true)}
             >
@@ -320,11 +316,7 @@ const PhishingGamePage = ({ currentUser }) => {
             <div className={styles.feedbackTitle}>
               {isCorrect ? <CheckCircle size={20} /> : <AlertTriangle size={20} />}
               {isCorrect ? 'Correct!' : 'Incorrect!'}
-              {isCorrect && bonusPoints > 0 && (
-                <span className={styles.bonusBadge}>
-                  +{bonusPoints} Bonus! 🎁
-                </span>
-              )}
+
             </div>
             <p className={styles.feedbackText}>{scenario.explanation}</p>
           </div>

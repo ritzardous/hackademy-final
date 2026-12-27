@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { CallRound } from './PracticeCall'
 import { userAPI } from '../utils/api'
-jest.mock('../utils/api', () => ({ userAPI: { practiceCall: jest.fn(() => new Promise(() => {})) } }))
+jest.mock('../utils/api', () => ({ newRound: () => 'test-round', userAPI: { practiceCall: jest.fn(() => new Promise(() => {})) } }))
 
 test('hanging up preserves the request and replay allows independent verification', () => {
   userAPI.practiceCall.mockImplementation(() => new Promise(() => {}))
@@ -26,7 +26,7 @@ test('hanging up preserves the request and replay allows independent verificatio
   tap('Inspect')
   tap('Decline')
   expect(host.textContent).toContain('You kept')
-  expect(userAPI.practiceCall.mock.calls).toEqual([['player', 'approved'], ['player', 'declined']])
+  expect(userAPI.practiceCall.mock.calls.map(call => call.slice(0, 3))).toEqual([['player', 'approved', 'test-round'], ['player', 'declined', 'test-round']])
   tap('Restart')
   expect(host.textContent).toContain('Unknown caller')
   act(() => root.unmount())

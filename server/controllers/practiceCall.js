@@ -9,19 +9,30 @@ module.exports = async function practiceCall(req, res) {
   if (outcome === undefined) {
     return res.sendStatus(await User.exists(owner) ? 204 : 401)
   }
-  const points = new Map([['safe', 100], ['declined', 75], ['approved', 0]]).get(outcome)
-  if (points === undefined) return res.sendStatus(400)
-
-  const user = await User.findOneAndUpdate(owner, [
-    { $set: {
-      'bestScores.practiceCall': { $max: [points, { $ifNull: ['$bestScores.practiceCall', 0] }] },
-      gamesPlayed: { $add: ['$gamesPlayed', 1] },
-      lastPlayed: '$$NOW'
-    } },
-    { $set: { score: { $add: ['mcq', 'phishing', 'linkDecoder', 'practiceCall', 'privacy'].map(
-      key => ({ $ifNull: ['$bestScores.' + key, 0] })
-    ) } } }
-  ], { new: true }).select('bestScores.practiceCall score')
-  if (!user) return res.sendStatus(401)
-  res.json({ points, best: user.bestScores.practiceCall, total: user.score })
+  const points = gradeCall(req.body.path)
+  if (points === undefined || req.body.path.at(-1) !== outcome) return res.sendStatus(400)
+  res.json(await require('../arcade').award(req.player, 'practiceCall', points, req.body.roundId))
 }
+
+const transitions = {
+  incoming: ['ended','offer'],
+  ended: ['safe'],
+  offer: ['pressure','pending','request'],
+  pressure: ['pending','request'],
+  pending: ['checked','order','offline'],
+  checked: ['order','offline'],
+  order: ['safe','offline'],
+  request: ['declined','liveConfirm','offline'],
+  liveConfirm: ['request','approved','offline'],
+  offline: ['declined','confirm','checked'],
+  confirm: ['offline','approved']
+}
+
+function gradeCall(path) {
+  if (!Array.isArray(path) || path[0] !== 'incoming' || path.length > 256) return undefined
+  for (let i = 1; i < path.length; i++) {
+    if (!transitions[path[i - 1]]?.includes(path[i])) return undefined
+  }
+  return new Map([['safe',100],['declined',75],['approved',0]]).get(path.at(-1))
+}
+module.exports.gradeCall = gradeCall

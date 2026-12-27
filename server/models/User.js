@@ -20,6 +20,9 @@ const userSchema = new mongoose.Schema(
       default: 0,
     },
     // Track best completed score per game type to prevent cumulative abuse
+    legacyArcade: { type: mongoose.Schema.Types.Mixed, select: false },
+    arcadeVersion: { type: Number, default: 2 },
+    recentRounds: { type: [String], select: false, default: [] },
     bestScores: {
       privacy: { type: Number, default: 0 },
       practiceCall: { type: Number, default: 0 },

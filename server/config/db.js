@@ -7,6 +7,7 @@ const connectDB = async () => {
       useUnifiedTopology: true,
     })
 
+    await require('../arcade').migrate(require('../models/User'))
     console.log(`MongoDB Connected: ${conn.connection.host}`.cyan.underline)
   } catch (error) {
     console.error(`Error: ${error.message}`.red.underline.bold)

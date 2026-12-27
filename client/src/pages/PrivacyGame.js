@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, RotateCcw, Ticket, Package, CheckCircle, Contact, Wifi, Globe, EyeOff, Check, AlertCircle, Pencil } from 'lucide-react'
-import { userAPI } from '../utils/api'
+import { userAPI, newRound } from '../utils/api'
 import s from './PrivacyGame.module.css'
 
 const designs = {
@@ -17,6 +17,7 @@ export default function PrivacyGame() {
   const [answers, record] = useState([])
   const [hidden, cover] = useState([])
   const [attempt, setAttempt] = useState(null)
+  const [roundId, newAttempt] = useState(newRound)
   const [score, save] = useState(null)
   const heading = useRef(null)
   useEffect(() => {
@@ -46,7 +47,7 @@ export default function PrivacyGame() {
     cover([])
     setAttempt(null)
     if (submission.length === rounds.length) {
-      userAPI.finishPrivacy(submission).then(save).catch(() => save('error'))
+      userAPI.finishPrivacy(submission, roundId).then(save).catch(() => save('error'))
     }
   }
 
@@ -96,9 +97,9 @@ export default function PrivacyGame() {
       </div>
     </div> : <div className={s.feedback} role="status">
       <h2 ref={heading} tabIndex={-1}>{!score ? 'Saving…' : score === 'error' ? 'Score could not be saved' : score.points + ' / 100 points'}</h2>
-      {score?.best !== undefined && <p>Personal best · {score.best} &nbsp; Leaderboard total · {score.total}</p>}
+      {score?.best !== undefined && <p>Personal best · {score.best} &nbsp; Arcade · {score.total}/500</p>}
       <p>Before sharing a real picture, open the finished copy and zoom in. Check the corners, codes and background too.</p>
-      <button className={s.cta} disabled={!score} onClick={() => { record([]); save(null) }}><RotateCcw size={18}/> Play again</button>
+      <button className={s.cta} disabled={!score} onClick={() => { newAttempt(newRound()); record([]); save(null) }}><RotateCcw size={18}/> Play again</button>
       <Link to="/leaderboard">Leaderboard ↗</Link>
     </div>}
   </section>

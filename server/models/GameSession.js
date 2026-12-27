@@ -54,6 +54,7 @@ const gameSessionSchema = new mongoose.Schema(
     }
   },
   {
+    optimisticConcurrency: true,
     timestamps: true
   }
 )

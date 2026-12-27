@@ -28,3 +28,6 @@
   .gameCard:is(:hover,:focus-visible) .iconWrapper { rotate:5deg; }
   .gameCard:is(:hover,:focus-visible) .playButtonIcon { translate:4px 0; }
 }
+.progress { margin:20px auto; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; }
+.progress progress { width:min(240px,85%); accent-color:#734ca8; border:var(--border); height:16px; }
+.best { padding:4px 10px; background:var(--surface); color:var(--ink); border:var(--border); font:700 14px 'Space Grotesk',sans-serif; margin-bottom:12px; }

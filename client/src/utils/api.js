@@ -24,14 +24,17 @@ api.interceptors.request.use(config => {
   return config
 })
 
+export const newRound = () => Array.from(window.crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
+
 export const userAPI = {
+  arcade: async () => (await api.get('/api/arcade')).data,
   privacyRounds: async () => (await api.get('/api/privacy')).data,
-  finishPrivacy: async answers => (await api.post('/api/privacy', { answers })).data,
+  finishPrivacy: async (answers, roundId) => (await api.post('/api/privacy', { answers, roundId })).data,
   recovery: async description => (await api.post('/api/recovery', { description })).data,
   session: async () => (await api.get('/api/session')).data,
-  practiceCall: async (username, outcome) => {
+  practiceCall: async (username, outcome, roundId, path) => {
     const token = localStorage.getItem('visitorToken_' + username)
-    const response = await api.post('/api/practice-call', { username, token, outcome })
+    const response = await api.post('/api/practice-call', { username, token, outcome, roundId, path })
     return response.data
   },
   // Create new user
@@ -65,9 +68,9 @@ export const userAPI = {
   },
 
   // Update user score
-  updateScore: async (username, scoreToAdd, gameId) => {
+  updateScore: async (username, answers, gameId, roundId) => {
     try {
-      const response = await api.post('/api/score', { username, scoreToAdd, gameId })
+      const response = await api.post('/api/score', { username, answers, gameId, roundId })
       return response.data
     } catch (error) {
       throw error.response?.data || { message: 'Network error' }
