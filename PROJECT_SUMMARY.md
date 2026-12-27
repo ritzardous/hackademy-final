@@ -1,37 +1,43 @@
-# Hackademy: Engineering Overview
+# Hackademy engineering overview
 
-### 1. One-Line Pitch
-A gamified cybersecurity education platform built to teach real-world threat detection (like phishing and UPI scams) through interactive simulations, powered by a React client and a stateless Node/Express backend.
+The React client uses React Router and CSS Modules. The Node.js API uses Express 5 and Mongoose with MongoDB.
 
-### 2. Problem Statement
-Cybersecurity education for non-technical users is often text-heavy, theoretical, and unengaging, leading to poor retention. Existing solutions lack practical, interactive scenarios simulating real-world Indian cyber threats (e.g., Tatkal ticket scams, E-KYC frauds), leaving users vulnerable to modern digital deception.
+## Repository map
 
-### 3. Approach / Technical Details
-The problem was solved by building a highly interactive, simulated environment where users "learn by doing" rather than reading. 
-*   **Frontend**: React 18 handles the complex state of various game modes (Link Decoder, Phishing Simulator). CSS Modules, Framer Motion, and Lucide Icons provide a modern, engaging UI.
-*   **Backend**: Node.js and Express.js serve a REST API handling user progress and leaderboard tracking.
-*   **Authentication**: Implemented a lightweight, stateless authentication system using cross-tab `sessionStorage` and `localStorage` identifiers synced with server-side validation, minimizing friction ("just-in username" login) while persisting progress. 
+| Location | Responsibility |
+| --- | --- |
+| client/src/App.js | Public routes, protected routes, and session verification |
+| client/src/pages | Learn guides, five Arcade games, Radar, Recovery Coach, and Leaderboard |
+| client/src/utils/api.js | API requests and bearer session headers |
+| server/session.js | Resolves the authenticated player for protected API requests |
+| server/arcade.js | Shared scoring, recent round deduplication, and legacy migration |
+| server/controllers/gameController.js | Knowledge Check sessions and answer grading |
+| server/privacy.js | Before You Post rounds and scoring |
+| server/radar.js | Public-source news ingestion, filtering, and caching |
+| server/recovery.js and server/reconcile.js | Structured incident classification and checks for common Hinglish phrasing |
 
-### 4. System Design / Architecture
-The architecture follows a standard client-server model optimized for fast, dynamic loading:
-*   **Client**: Modular React architecture utilizing React Router for seamless transitions between educational articles, interactive drill scenarios, and an arcade hub.
-*   **API Layer**: Express Router handles REST endpoints (`/api/user`, `/api/score`), protected by JWT-based security middleware.
-*   **Data Model**: Mongoose defines schemas tracking user progress, streaks, and scores, connecting to a MongoDB Atlas cluster. A `beforeunload` listener gracefully manages session termination securely from the client.
+## Sessions and persistence
 
-### 5. Key Features
-*   **Dynamic Interactive Games**: Simulation logic that processes real-time user selections against rigorous predefined scam patterns, instantly calculating scores and bonus multipliers based on user streaks.
-*   **Stateless Progress Tracking**: Uses local token propagation mapped to database records to persist user scores across page reloads without requiring complex OAuth flows.
-*   **Responsive 'Zero-Overflow' Engine**: Specialized CSS architecture relying on relative structural units and transform bounds to eliminate mobile-browser horizontal scroll bugs, ensuring a native-app feel on all devices.
+Handle sign-in issues a returning-player token and a separate active session key. The browser keeps the returning token in localStorage and the active key in sessionStorage. Protected requests send the active key as a bearer token. Signing out invalidates the key. Returning players use the token saved in their browser to reclaim their handle.
 
-### 6. Technical Challenges
-*   **Managing Complex Game State**: Keeping track of score, streaks, scenario transitions, and conditional UI rendering without prop-drilling required carefully structured React component state.
-*   **Cross-Browser Session Lifecycle**: Capturing valid session ends reliably without WebSockets. Handled by binding a production-ready asynchronous fetch call to the window `beforeunload` event to ensure graceful backend logouts.
-*   **Performant Gamification**: Ensuring animations (Framer Motion) and layout shifts during fast-paced quiz interactions did not cause frame drops, solved by using CSS transforms over structural reflows.
+MongoDB stores users, Arcade bests, and Knowledge Check sessions. Quiz sessions include the question order and answer history. Each result updates a single user record with its game best, total, and counters. The user record retains the latest 64 round identifiers for duplicate-save protection. The leaderboard sorts by total, then by username.
 
-### 7. Improvements / Future Scope
-*   **Real-time Leaderboards**: Replace polling with WebSockets (Socket.io) for live competitive tracking.
-*   **Robust Authentication**: Integrate OAuth 2.0 (Google/GitHub) for secure, cross-device user persistence instead of localized token reliance.
-*   **Headless CMS**: Migrate static scam scenarios and educational content to a headless CMS to allow non-developers to update threat intelligence models instantly.
+## API map
 
-### 8. Impact / Results
-Hackademy successfully lowers the barrier to entry for digital literacy. By immediately rewarding users for identifying manipulative UI patterns and malicious URLs, the platform builds functional muscle memory, delivering a highly accessible public utility against modern social engineering threats.
+The health check at GET / and sign-in at POST /api/user are public. The remaining endpoints below require an active session.
+
+| Endpoint | Purpose |
+| --- | --- |
+| GET /api/session | Verify the active session |
+| POST /api/user/logout | End the active session |
+| GET /api/user/:username | Get player information |
+| GET /api/arcade | Get personal bests and the Arcade total |
+| POST /api/game/start, /submit, /finish | Start, answer, and finish a Knowledge Check session |
+| POST /api/score | Grade complete Phishing Simulator or Link Decoder answers |
+| POST /api/practice-call | Validate and score a simulated call path |
+| GET and POST /api/privacy | Load Before You Post cases and grade submitted choices |
+| GET /api/leaderboard and /api/stats | Get rankings and aggregate statistics |
+| GET /api/radar | Get recent headlines or a calendar-year sample using the year query parameter |
+| POST /api/recovery | Classify an incident description when AI is enabled |
+
+See the [README](readme.md) for setup and deployment.
