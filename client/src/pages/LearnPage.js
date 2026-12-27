@@ -31,9 +31,7 @@ const LearnPage = ({ currentUser }) => {
           <CyberArtwork kind="brand" className={styles.titleIcon} /> Learn About Common Scams
         </h1>
         <p className={styles.heroDescription}>
-          Scammers often target through calls, messages or apps.
-          <br />
-          Learn how these tricks work and how to protect yourself step by step.
+          Scammers often target through calls, messages or apps. Learn how these tricks work and how to protect yourself step by step.
         </p>
       </div>
 

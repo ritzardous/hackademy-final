@@ -1,7 +1,8 @@
+import useCallAudio from './useCallAudio'
 import React, { useEffect, useState } from 'react'
 import { userAPI } from '../utils/api'
 import { Link } from 'react-router-dom'
-import { Phone, PhoneOff, Volume2, UserRound, Smartphone, RotateCcw, ArrowUpRight, Bell, Wifi, BatteryFull } from 'lucide-react'
+import { Phone, PhoneOff, Volume2, UserRound, Smartphone, RotateCcw, ArrowUpRight, Bell, Wifi, BatteryFull, Signal, VolumeX, PhoneIncoming } from 'lucide-react'
 import s from './PracticeCall.module.css'
 
 const scenes = {
@@ -12,7 +13,7 @@ const scenes = {
   },
   offer: {
     title: 'Unknown caller',
-    line: 'Hello, I’m calling about your cancelled order. Your ₹500 refund is ready. Can you see the request on your phone?',
+    line: 'Hello? This is the refund desk. You cancelled an order this morning, right? I’ve just sent a request for ₹500. Did it come through?',
     choices: [['“Why do I need to approve a refund?”', 'pressure'], ['Hang up', 'pending']]
   },
   pressure: {
@@ -100,7 +101,10 @@ export function CallRound({ currentUser }) {
   const [step, setStep] = useState('incoming')
   const scene = scenes[step]
   const voice = window.speechSynthesis
-  const [sound, setSound] = useState(Boolean(voice))
+  const [sound, setSound] = useState(true)
+  const [ringing, ring] = useState(false)
+  const [arrived, deliver] = useState(false)
+  const { play, stop } = useCallAudio()
   const incoming = step === 'incoming'
   const talking = step === 'offer' || step === 'pressure'
   const active = talking || step === 'request' || step === 'liveConfirm'
@@ -108,6 +112,18 @@ export function CallRound({ currentUser }) {
   const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
 
   useEffect(() => () => voice?.cancel(), [voice])
+
+  useEffect(() => {
+    if (!talking || arrived) return
+    const timer = setTimeout(() => deliver(true), 2600)
+    return () => clearTimeout(timer)
+  }, [talking, arrived])
+
+  useEffect(() => {
+    if (arrived && sound && (talking || step === 'pending')) play('alert')
+    // Only the arrival of the notification should trigger the chime.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrived])
 
   function read(message) {
     voice?.cancel()
@@ -122,6 +138,11 @@ export function CallRound({ currentUser }) {
     voice?.cancel()
     if (next === 'incoming' || next === 'offline') setScore(null)
     if (!scenes[next].choices) save(next)
+    stop()
+    ring(false)
+    if (next === 'incoming') deliver(false)
+    if (next === 'pending') deliver(true)
+    if (sound && active && ['pending','offline','approved','declined'].includes(next)) play('end')
     setStep(next)
     if (sound && next !== 'incoming') read(scenes[next].line)
   }
@@ -134,21 +155,28 @@ export function CallRound({ currentUser }) {
         <p>You cancelled a ₹500 order this morning. Now your phone is ringing.</p>
         <small>Tap inside the phone to respond. All payments are simulated.</small>
         <div className={s.tools}>
-          {voice && <button onClick={() => {
-            voice.cancel()
-            if (!sound) read(scene.line)
+          <button aria-pressed={sound} onClick={() => {
+            voice?.cancel()
+            stop()
+            ring(false)
+            if (!sound && talking) read(scene.line)
             setSound(!sound)
-          }}>{sound ? 'Mute voice' : 'Enable voice'}</button>}
+          }}>{sound ? <Volume2 size={18}/> : <VolumeX size={18}/>}{sound ? 'Mute sound' : 'Enable sound'}</button>
+          {incoming && <button onClick={() => {
+            if (ringing) stop()
+            else { setSound(true); play('ring') }
+            ring(!ringing)
+          }}><PhoneIncoming size={17}/>{ringing ? 'Silence ring' : 'Play ringtone'}</button>}
           {!incoming && <button onClick={() => choose('incoming')}><RotateCcw size={16}/> Restart</button>}
         </div>
       </div>
-      <div className={s.phone}>
-        <header><span>{time}</span><Wifi size={17}/><BatteryFull size={21}/></header>
+      <div className={s.phone} data-call={incoming || talking} data-incoming={incoming}>
+        <header><span>{time}</span><Signal size={15}/><Wifi size={17}/><BatteryFull size={21}/></header>
         <div className={s.screen}>
           {active && <div className={s.live}><Phone size={15}/><CallClock /></div>}
           <div key={step} aria-live="polite" aria-atomic="true">
             {(incoming || talking) && <div className={s.avatar}><UserRound size={48}/></div>}
-            {incoming && <small>Incoming mobile call</small>}
+            {incoming && <small>Incoming call · SIM 1</small>}
             <h2>{scene.title}</h2>
             <p>{scene.line}</p>
             {['request','offline','confirm','liveConfirm'].includes(step) &&
@@ -157,9 +185,9 @@ export function CallRound({ currentUser }) {
             {step === 'order' && <div className={s.receipt}><strong>₹500 · Refund initiated</strong><span>Original payment method · •• 0248</span></div>}
             {step === 'approved' && <div className={s.receipt}>Refund Desk · −₹500</div>}
           </div>
-          {voice && !incoming && <button className={s.listen} onClick={() => read(scene.line)}><Volume2 size={18}/> Read aloud</button>}
-          {(talking || step === 'pending') && <button className={s.notice} onClick={() => choose(talking ? 'request' : 'offline')}>
-            <Bell size={20}/><span>UPI · Pending<br/><strong>{talking ? 'Open ₹500 request' : 'Inspect request'} from Refund Desk</strong></span>
+          {voice && !incoming && <button className={s.listen} onClick={() => { setSound(true); read(scene.line) }}><Volume2 size={18}/> Read aloud</button>}
+          {((talking && arrived) || step === 'pending') && <button className={s.notice} onClick={() => choose(talking ? 'request' : 'offline')}>
+            <Bell size={20}/><span>UPI · Payment request<br/><strong>{talking ? 'Open ₹500 request' : 'Inspect request'} from Refund Desk</strong></span>
           </button>}
           <div className={incoming ? s.ring : s.actions}>
             {scene.choices?.map(([label, next]) =>

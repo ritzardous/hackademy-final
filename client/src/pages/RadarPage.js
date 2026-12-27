@@ -75,7 +75,8 @@ function useNews(year, attempt) {
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 
 export default function RadarPage() {
-  const [month, setMonth] = useState(11)
+  const [elapsed, setElapsed] = useState(26400)
+  const month = Math.min(11, Math.floor(elapsed / 2200))
   const [playing, setPlaying] = useState(false)
   const [replay, setReplay] = useState(false)
   const [year, setYear] = useState(() => new Date().getFullYear())
@@ -88,24 +89,42 @@ export default function RadarPage() {
   const ready = Boolean(feed.checked)
   useEffect(() => {
     if (!playing || !ready) return
-    const timer = setTimeout(() => {
-      if (month === 10) setPlaying(false)
-      setMonth(month + 1)
-    }, 2200)
-    return () => clearTimeout(timer)
-  }, [playing, month, ready])
+    let last = performance.now()
+    let frame
+    function tick(now) {
+      if (!document.hidden && now - last >= 80) {
+        const delta = Math.min(now - last, 200)
+        last = now
+        setElapsed(value => Math.min(26400, value + delta))
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [playing, ready])
+
+  useEffect(() => {
+    if (elapsed >= 26400 && playing) setPlaying(false)
+  }, [elapsed, playing])
 
   function changeYear(value) {
     setPlaying(false)
     setReplay(false)
-    setMonth(11)
+    setElapsed(26400)
     setYear(value)
     setSecurity(false)
   }
 
   const [security, setSecurity] = useState(false)
 
-  const news = feed.stories.filter(item => !item.security && (!year || new Date(item.date).getUTCMonth() <= month))
+  const buckets = React.useMemo(() => {
+    const groups = months.map(() => [])
+    for (const item of feed.stories) {
+      if (!item.security) groups[new Date(item.date).getUTCMonth()]?.push(item)
+    }
+    return groups
+  }, [feed.stories])
+  const news = React.useMemo(() => buckets.slice(0, month + 1).reverse().flat(), [buckets, month])
   const alerts = live.stories.filter(item => item.security)
   const years = Array.from({ length: new Date().getFullYear() - 2020 }, (_, i) => new Date().getFullYear() - i)
 
@@ -114,6 +133,8 @@ export default function RadarPage() {
   const thresholds = official ? [1, 10000, 50000, 100000, 250000] : [1, 2, 4, 7, 10]
   const count = name => official ? regions[name][0] : news.filter(item => item.places.includes(name)).length
   const stories = news
+  const monthly = buckets[month]
+  const featured = monthly[0]
   const number = official ? total : stories.length
   const status = security ? live : feed
   const unit = official ? 'reported incidents' : 'headlines'
@@ -148,14 +169,14 @@ export default function RadarPage() {
         {!official && <div className={s.player}>
           <button disabled={Boolean(year && !feed.checked)} onClick={() => {
             setSecurity(false)
-            if (month === 11) setMonth(0)
+            if (elapsed >= 26400) setElapsed(0)
             setReplay(true)
             setPlaying(!playing)
           }}>
-            {playing ? <Pause size={16}/> : month === 11 && replay ? <RotateCcw size={16}/> : <Play size={16}/>}
-            {playing ? 'Pause' : month === 11 ? replay ? 'Replay' : 'Play ' + (year || years[0]) : 'Resume'}
+            {playing ? <Pause size={16}/> : elapsed >= 26400 && replay ? <RotateCcw size={16}/> : <Play size={16}/>}
+            {playing ? 'Pause' : elapsed >= 26400 ? replay ? 'Replay' : 'Play ' + (year || years[0]) : 'Resume'}
           </button>
-          <div className={s.track}><i style={{transform: 'scaleX(' + (year && replay ? month / 11 : 0) + ')'}} /></div>
+          <div className={s.track}><i style={{transform: 'scaleX(' + (year && replay ? elapsed / 26400 : 0) + ')'}} /></div>
         </div>}
       </section>
       <aside className={s.panel} key={String(official) + year}>
@@ -174,6 +195,18 @@ export default function RadarPage() {
           {(status.stale || (fallback && !security)) && <button onClick={() => retry(n => n + 1)}>
             {fallback && !security ? 'Showing recent headlines only · Retry archive' : 'Retry feed'}
           </button>}
+          {playing ? <div className={s.reel}>
+            <strong>{months[month]} {year} · {monthly.length} headlines this month</strong>
+            <div className={s.feature} key={month}>
+              {featured ? <a href={featured.link} target="_blank" rel="noreferrer">
+                <small>{featured.source} · {new Date(featured.date).toLocaleDateString('en-IN', { timeZone:'UTC' })}</small>
+                {featured.title} <ArrowUpRight size={20}/>
+              </a> : <p>No sampled headlines for {months[month]}.</p>}
+            </div>
+            <div className={s.strip}>{months.map((label,index) => <i key={label} data-current={index === month}
+              style={{height: (8 + Math.min(56, buckets[index].length * 2)) + 'px'}}/> )}</div>
+            <small>{stories.length} headlines through {months[month]} · Pause to browse all sources</small>
+          </div> : <>
           <small role="status">{status.snapshot ? 'Saved coverage · ' + new Date(status.checked).toLocaleDateString('en-IN') : status.stale ? 'Feed delayed' : status.checked ? 'Updated ' + new Date(status.checked).toLocaleTimeString('en-IN') : 'Checking feeds…'}{status.available < status.channels && ' · Partial coverage'}</small>
           <div className={s.metrics}>
             <div><b>{status.checked ? security ? alerts.length : stories.length : '—'}</b> Headlines</div>
@@ -182,11 +215,12 @@ export default function RadarPage() {
           <p>{security ? 'Latest global alerts · Last 14 days. Alerts are excluded from the map.' : 'Map shows sampled news mentions by region, not individual attacks.'}</p>
           {status.checked && !(security ? alerts : stories).length && <p>No matching headlines in this period. This area may still have scams.</p>}
           <div className={s.feed} key={String(security) + String(replay)}>
-            {(security ? alerts : stories).map(item => <a key={item.link + item.title} className={replay && new Date(item.date).getUTCMonth() === month ? s.fresh : undefined} href={item.link} target="_blank" rel="noreferrer">
+            {(security ? alerts : stories).map(item => <a key={item.link + item.title}  href={item.link} target="_blank" rel="noreferrer">
               <small>{item.source} · {new Date(item.date).toLocaleDateString('en-IN', { timeZone: 'UTC' })}</small>
               {item.title} <ArrowUpRight size={16}/>
             </a>)}
           </div>
+          </>}
         </>}
       </aside>
     </div>
