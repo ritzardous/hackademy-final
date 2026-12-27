@@ -5,7 +5,13 @@ import React from 'react'
 export default function CyberArtwork({ kind = 'brand', className, ...props }) {
   const ink = '#20221f', lime = '#c0f75b', purple = '#ae99e7', paper = '#fffef8'
   const drawings = {
-    brand: <><path d="M16 36 33 14h30l17 22v42H16Z" fill={ink} /><path d="m27 36 13-14h17l12 14-7 29H34Z" fill={purple}/><path d="M25 38h46v19H25Z" fill={ink}/><path d="M32 44h11v6H32zm21 0h11v6H53Z" fill={lime}/><path d="m34 65 14 12 14-12" fill="none" stroke={lime}/><path d="M7 27v-9h9m64 0h9v9M7 73v9h9m64 0h9v-9" fill="none" stroke={ink}/></>,
+    brand: <>
+      <path d="M6 6H90V60L48 92 6 60Z" fill={ink} strokeWidth="5"/>
+      <path d="M12 12H84V57L48 84 12 57Z" fill={lime} stroke="none"/>
+      <path d="M12 56H84V57L48 84 12 57Z" fill={purple} stroke="none"/>
+      <path d="M27 21H40V38H59L69 48V64H56V50H40V64H27Z" fill={ink} stroke="none"/>
+      <path d="M63 17V33M55 25H71" strokeWidth="5"/>
+    </>,
     bank: <><circle cx="48" cy="48" r="40" fill={purple}/><path d="m20 40 29-19 29 19v7H20Z" fill={ink}/><path d="m18 36 29-19 29 19v7H18Z" fill={paper}/><path d="M25 47h10v24H25zm18 0h10v24H43zm18 0h10v24H61Z" fill={paper}/><path d="M18 73h59v9H18Z" fill={lime}/><circle cx="48" cy="32" r="4" fill={ink}/></>,
     refundCall: <>
       <g transform="rotate(-10 40 49)">
