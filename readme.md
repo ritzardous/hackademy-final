@@ -1,5 +1,7 @@
 # Hackademy
 
+<img src="client/public/hackademy.svg" alt="Hackademy shield logo" width="80" height="80">
+
 [Open Hackademy](https://tryhackademy.vercel.app) · [@ritzardous](https://github.com/ritzardous)
 
 Hackademy helps people in India recognise digital scams, practise decisions in fictional scenarios, and find practical recovery steps after an incident. The landing page and handle sign-in are public. Learn, Play, Radar, Recovery, and Leaderboard require a session.
@@ -28,6 +30,33 @@ Radar combines Google News search results with feeds from The Indian Express, Th
 
 AI analysis uses Groq to suggest structured risk labels and account details. Users can edit the assessment before the app builds a plan from reviewed instructions and fixed official links. Without a key, or if the provider is unavailable or rate-limited, manual assessment still works. The manual option keeps answers in the browser. AI analysis sends the description to Groq after removing numbers and common link patterns. Leave out names, passwords, codes, and account details. The plan includes an incident-specific reporting draft, official contact options, and a checklist you can print or save as a PDF. Done, thanks closes the plan and offers a way back to it.
 
+## Stack and architecture
+
+| Layer | Technology | Role |
+| --- | --- | --- |
+| Web client | React 18, React Router 6, Create React App | Single-page application with public landing and sign-in routes and a shared guard for protected pages |
+| Interface | CSS Modules, Lucide, custom SVG artwork, GSAP, Three.js | Responsive UI, interface icons, motion, and the landing-page scene |
+| Charts and audio | Chart.js, Recharts, Web Audio, browser speech synthesis | Leaderboard charts, practice-call sound effects, and spoken prompts |
+| HTTP | Axios and Fetch | Session-aware API requests and Radar feed refreshes |
+| Backend | Node.js, Express 5, dotenv, CORS | JSON API, environment configuration, and origin policy |
+| Persistence | MongoDB and Mongoose 8 | Player sessions, best scores, aggregate counters, and quiz history |
+| External inputs | RSS via fast-xml-parser, Groq chat completions | Radar headline samples and optional Recovery incident classification |
+| Hosting | Vercel and Render | Static frontend and separate Node web service |
+
+```mermaid
+flowchart LR
+    Player --> Web["React SPA on Vercel"]
+    Web -->|"HTTPS JSON and bearer session key"| API["Express API on Render"]
+    API --> DB[("MongoDB")]
+    API --> RSS["Public news and security feeds"]
+    API --> Groq["Groq incident classification"]
+    Saved["Bundled Radar snapshots"] --> Web
+```
+
+The API controls session ownership, grading, and persistence. The browser renders games, articles, and recovery plans. Learn content and Radar snapshots ship with the frontend. Recovery contact routes and checklist text are defined in the client, while the optional model supplies an assessment the learner can correct.
+
+See the [engineering overview](PROJECT_SUMMARY.md) for request flows, storage, and the protected endpoint inventory.
+
 ## Local development
 
 Use Node.js 22 or newer, npm, and a MongoDB connection string.
@@ -54,7 +83,7 @@ Run the backend and frontend from separate terminals.
     npm ci
     npm start
 
-Open http://localhost:3000. For the production frontend build, set REACT_APP_BACKEND_URL to your API origin before running npm run build.
+Run the server first, then open [localhost:3000](http://localhost:3000). Visit the backend root on port 5000 to check that it started. The server connects to MongoDB and applies the Arcade score migration before listening. For the production frontend build, set REACT_APP_BACKEND_URL to your API origin before running npm run build.
 
 ## Deployment
 

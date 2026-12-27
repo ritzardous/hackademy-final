@@ -25,6 +25,22 @@ Handle sign-in issues a returning-player token and a separate active session key
 
 MongoDB stores users, Arcade bests, and Knowledge Check sessions. Quiz sessions include the question order and answer history. Each result updates a single user record with its game best, total, and counters. The user record retains the latest 64 round identifiers for duplicate-save protection. The leaderboard sorts by total, then by username. Knowledge Check uses server-owned quiz sessions. Phishing Simulator, Link Decoder, and Before You Post submit answer sets for server grading. UPI Practice Call submits the sequence of choices for validation. A versioned migration runs before the API starts serving requests and keeps the original score and bests in the user record.
 
+## Request and data flows
+
+### Sign-in and protected routes
+
+1. The client posts the handle and any stored returning token to the sign-in endpoint.
+2. The backend validates the handle and issues a session key. The app verifies saved sessions before rendering protected routes and returns guests to their requested page after sign-in.
+3. API middleware looks up the active session and attaches the authenticated player to the request. Score submissions are associated with that player.
+
+### Scoring and persistence
+
+The user document holds five per-game bests, their sum, play counters, and the recent round history. Knowledge Check additionally stores a separate game-session document with the selected questions, submitted answers, and completion status. Score updates use a single MongoDB update pipeline so simultaneous writes to different game bests do not replace one another. Duplicate detection is bounded by the 64 retained round identifiers.
+
+### Radar feeds and playback
+
+The backend fetches RSS over HTTPS, parses and filters dated stories, and caches results in memory by year. Healthy recent queries refresh after ten minutes and annual queries after one hour. Partial failures retry sooner. The frontend can use bundled annual samples and labels their collection date. Playback uses elapsed time to advance the map, monthly spotlight, and cumulative headline counts together.
+
 ## API map
 
 The health check at GET / and sign-in at POST /api/user are public. The remaining endpoints below require an active session.
@@ -35,7 +51,7 @@ The health check at GET / and sign-in at POST /api/user are public. The remainin
 | POST /api/user/logout | End the active session |
 | GET /api/user/:username | Get player information |
 | GET /api/arcade | Get personal bests and the Arcade total |
-| POST /api/game/start, /submit, /finish | Start, answer, and finish a Knowledge Check session |
+| POST /api/game/start, /api/game/submit, /api/game/finish | Start, answer, and finish a Knowledge Check session |
 | POST /api/score | Grade complete Phishing Simulator or Link Decoder answers |
 | POST /api/practice-call | Validate and score a simulated call path |
 | GET and POST /api/privacy | Load Before You Post cases and grade submitted choices |
