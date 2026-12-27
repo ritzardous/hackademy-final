@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 
 const topics = {
+  fakeTool: [Smartphone, '#ffae99', '#ffede6'],
   shares: [TrendingUp, '#bba3fa', '#efe9ff'],
   benefits: [Landmark, '#ffd367', '#fff5d7'],
   bot: [MonitorSmartphone, '#93cefa', '#e5f3ff'],

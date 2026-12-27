@@ -10,7 +10,7 @@ Hackademy helps people in India recognise digital scams, practise decisions in f
 
 | Section | What it offers |
 | --- | --- |
-| [Learn](https://tryhackademy.vercel.app/learn) | 15 guides on topics including UPI scams, digital arrest, fake jobs, WhatsApp account takeover, and AI-assisted fraud such as cloned voices, deepfake stock tips, fake benefit announcements, and impersonated support chatbots. Newer articles include read-aloud support, exercises, and credited illustrations from Indian agencies and regulators. |
+| [Learn](https://tryhackademy.vercel.app/learn) | 16 guides on topics including UPI scams, digital arrest, fake jobs, WhatsApp account takeover, and AI-assisted fraud such as cloned voices, deepfake stock tips, fake benefit announcements, impersonated support chatbots, and fake AI apps. Newer articles include read-aloud support, exercises, and credited illustrations from Indian agencies and regulators. |
 | [Play](https://tryhackademy.vercel.app/games) | Five scored games. Knowledge Check asks five questions. Phishing Simulator and Link Decoder practise identifying suspicious content. UPI Practice Call simulates a refund call with an optional ringtone, spoken dialogue, and an incoming payment alert. Before You Post lets you redact private details from fictional documents. |
 | [Radar](https://tryhackademy.vercel.app/radar) | An India map and year-by-year headline playback, a global security feed, and a separate official figures view. |
 | [Recovery](https://tryhackademy.vercel.app/recovery) | Describe an incident in English, Hindi, or Hinglish, or choose what happened manually. Review the assessment, follow a checklist, and copy or open a reporting draft in email. |

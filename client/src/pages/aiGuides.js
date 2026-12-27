@@ -1,4 +1,5 @@
 export const artwork = {
+  fakeTool: ['aiguide6', 'CERT-In', 'AI-assisted malware', 'CERT-In explains how malicious downloads can be disguised as useful software.'],
   voice: ['aiguide5', 'CERT-In', 'Voice and video deepfakes', 'A familiar voice can be copied. Notice how a second call gives the family a separate way to check.'],
   pairing: ['rbi15', 'RBI', 'Impersonation on social media', 'A message can come from a familiar profile even when someone else controls it.'],
   delivery: ['rbi6', 'RBI', 'Phishing links', 'Compare the address in the message with the service you normally use to track your parcel.'],
@@ -17,6 +18,20 @@ export function sourceFor(file) {
 }
 
 export const aiGuides = [
+  {
+    slug: 'fake-ai-app-downloads', kind: 'fakeTool',
+    title: 'Fake AI apps and browser extensions',
+    summary: 'A free AI translator asks you to install an app or let an extension read every website you visit. Decide what to trust before you give it access.',
+    story: 'Imagine a WhatsApp forward offering a free Hindi voice-to-text tool for Android. The download asks for permission to read notifications. A desktop version offers to summarise bank statements but asks to read and change data on every website. These are fictional examples.',
+    clue: 'A polished demo and a brand logo can be copied. Notification access may expose messages that appear on screen, including one-time codes. An extension with broad site access may be able to see information on pages where you are signed in. Look at what the software can access and whether it needs that access for the task.',
+    lesson: 'Installation and permission are separate decisions',
+    detail: 'Downloading an Android installer does not by itself grant notification access. If the phone asks you to install the file or turn on access, cancel. Even after installing an app from a store, review what it asks to see before allowing it.',
+    check: 'Start at the AI provider’s official website and follow its download link. Compare the store publisher with the developer listed there. If you only need to transcribe your own recording, ask why the app needs bank alerts or why a browser extension needs every site. Try the service with a sample clip without private details.',
+    recovery: 'If you installed it, remove the unfamiliar app or browser extension and review any access you granted. If someone may still have access to the device, disconnect it from the network and use a different trusted device to secure affected accounts. If payment details were exposed or money moved, contact your bank immediately. Keep the listing address and receipts privately.',
+    question: 'A translator works on your voice note, then asks for access to your SMS to offer more features. Should you allow it?',
+    answer: 'Decline. A working translation shows it can process the clip. Check the official app listing and use a tool that can do the job without access to your messages.',
+    extra: ['Get a recovery plan', '/recovery']
+  },
   {
     slug: 'deepfake-stock-tips', kind: 'shares',
     title: 'Deepfake stock tips',
