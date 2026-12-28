@@ -1,3 +1,4 @@
+import { ARCADE_MAX_POINTS } from '../utils/arcade'
 import CyberArtwork from '../components/CyberArtwork'
 import CyberAttackMap from '../components/CyberAttackMap'
 import React, { useState, useEffect, useMemo } from 'react'
@@ -110,7 +111,7 @@ const LeaderboardPage = ({ currentUser }) => {
   return (
     <div className={styles.leaderboardPage}>
       <div className={styles.leaderboardHeader}>
-        <strong>Arcade · Best of each game · 500 points possible</strong>
+        <strong>Arcade · Best of each game · {ARCADE_MAX_POINTS} points possible</strong>
         <h2>
           <CyberArtwork kind="trophy" className={styles.headerIcon} /> Our Learning Leaders
         </h2>

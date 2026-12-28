@@ -17,7 +17,7 @@ test('all games use the same capped best and atomic scoreboard', async t => {
     const game = query.recentRounds.$ne.split(':')[0]
     const update = pipeline[0].$set
     assert.equal(update['bestScores.' + game].$max[0],90)
-    assert.equal(pipeline[1].$set.score.$add.length,5)
+    assert.deepEqual(pipeline[1].$set.score.$add.map(term => term.$ifNull[0]), games.map(id => '$bestScores.' + id))
     total = pipeline[1]
     return { select: () => ({ score:490, bestScores:{ [game]:100 } }) }
   })

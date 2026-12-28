@@ -1,3 +1,4 @@
+import { ARCADE_MAX_POINTS } from '../utils/arcade'
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, RotateCcw, Ticket, Package, CheckCircle, Contact, Wifi, Globe, EyeOff, Check, AlertCircle, Pencil } from 'lucide-react'
@@ -97,7 +98,7 @@ export default function PrivacyGame() {
       </div>
     </div> : <div className={s.feedback} role="status">
       <h2 ref={heading} tabIndex={-1}>{!score ? 'Saving…' : score === 'error' ? 'Score could not be saved' : score.points + ' / 100 points'}</h2>
-      {score?.best !== undefined && <p>Personal best · {score.best} &nbsp; Arcade · {score.total}/500</p>}
+      {score?.best !== undefined && <p>Personal best · {score.best} &nbsp; Arcade · {score.total}/{ARCADE_MAX_POINTS}</p>}
       <p>Before sharing a real picture, open the finished copy and zoom in. Check the corners, codes and background too.</p>
       <button className={s.cta} disabled={!score} onClick={() => { newAttempt(newRound()); record([]); save(null) }}><RotateCcw size={18}/> Play again</button>
       <Link to="/leaderboard">Leaderboard ↗</Link>

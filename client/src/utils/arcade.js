@@ -1,0 +1,2 @@
+export const ARCADE_GAME_COUNT = 6
+export const ARCADE_MAX_POINTS = ARCADE_GAME_COUNT * 100

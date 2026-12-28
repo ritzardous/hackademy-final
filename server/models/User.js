@@ -24,6 +24,7 @@ const userSchema = new mongoose.Schema(
     arcadeVersion: { type: Number, default: 2 },
     recentRounds: { type: [String], select: false, default: [] },
     bestScores: {
+      secondSignal: { type: Number, default: 0 },
       privacy: { type: Number, default: 0 },
       practiceCall: { type: Number, default: 0 },
       mcq: { type: Number, default: 0 },

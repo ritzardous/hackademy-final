@@ -1,3 +1,4 @@
+import { ARCADE_MAX_POINTS } from '../utils/arcade'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { gameAPI } from '../utils/api'
@@ -247,7 +248,7 @@ const MCQGamePage = ({ currentUser }) => {
 
           {gameCompleted && (
             <div className={styles.completionNote}>
-              <CheckCircle className={styles.icon} /> {receipt ? 'Best ' + receipt.best + '/100 · Arcade ' + receipt.total + '/500' : 'Score not saved. Check your connection.'}
+              <CheckCircle className={styles.icon} /> {receipt ? 'Best ' + receipt.best + '/100 · Arcade ' + receipt.total + '/' + ARCADE_MAX_POINTS : 'Score not saved. Check your connection.'}
             </div>
           )}
         </div>

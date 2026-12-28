@@ -1,4 +1,4 @@
-const games = ['mcq', 'phishing', 'linkDecoder', 'practiceCall', 'privacy']
+const games = ['mcq', 'phishing', 'linkDecoder', 'practiceCall', 'privacy', 'secondSignal']
 const keys = {
   phishing: [false, true, false, true, true, false, true, true],
   linkDecoder: [0, 1, 0, 1, 2, 1]

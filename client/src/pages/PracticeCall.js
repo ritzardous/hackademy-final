@@ -1,3 +1,4 @@
+import { ARCADE_MAX_POINTS } from '../utils/arcade'
 import useCallAudio from './useCallAudio'
 import React, { useEffect, useState } from 'react'
 import { userAPI, newRound } from '../utils/api'
@@ -205,7 +206,7 @@ export function CallRound({ currentUser }) {
               <div role="status">
                 {score === 'saving' && 'Saving score…'}
                 {score === 'error' && <button onClick={() => save(step)}>Score not saved. Retry</button>}
-                {score?.best !== undefined && <strong>{score.points}/100 points · Best {score.best} · Arcade {score.total}/500</strong>}
+                {score?.best !== undefined && <strong>{score.points}/100 points · Best {score.best} · Arcade {score.total}/{ARCADE_MAX_POINTS}</strong>}
               </div>
               {step === 'approved' && <Link to="/recovery?practice=1">Practise recovery steps ↗</Link>}
               <Link to="/leaderboard">Leaderboard</Link>

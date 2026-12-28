@@ -11,14 +11,14 @@ Hackademy helps people in India recognise digital scams, practise decisions in f
 | Section | What it offers |
 | --- | --- |
 | [Learn](https://tryhackademy.vercel.app/learn) | 16 guides on topics including UPI scams, digital arrest, fake jobs, WhatsApp account takeover, and AI-assisted fraud such as cloned voices, deepfake stock tips, fake benefit announcements, impersonated support chatbots, and fake AI apps. Newer articles include read-aloud support, exercises, and credited illustrations from Indian agencies and regulators. |
-| [Play](https://tryhackademy.vercel.app/games) | Five scored games. Knowledge Check asks five questions. Phishing Simulator and Link Decoder practise identifying suspicious content. UPI Practice Call simulates a refund call with an optional ringtone, spoken dialogue, and an incoming payment alert. Before You Post lets you redact private details from fictional documents. |
+| [Play](https://tryhackademy.vercel.app/games) | Six scored games. Second Signal asks players to choose one verification channel per case, then act on what they learn. Knowledge Check asks five questions. Phishing Simulator and Link Decoder practise identifying suspicious content. UPI Practice Call simulates a refund call with an optional ringtone, spoken dialogue, and an incoming payment alert. Before You Post lets you redact private details from fictional documents. |
 | [Radar](https://tryhackademy.vercel.app/radar) | An India map and year-by-year headline playback, a global security feed, and a separate official figures view. |
 | [Recovery](https://tryhackademy.vercel.app/recovery) | Describe an incident in English, Hindi, or Hinglish, or choose what happened manually. Review the assessment, follow a checklist, and copy or open a reporting draft in email. |
 | [Leaderboard](https://tryhackademy.vercel.app/leaderboard) | Compare Arcade totals and see platform statistics. |
 
 ### Arcade scoring
 
-Each game contributes up to 100 points. The leaderboard adds your best completed score in each game for a maximum of 500. Knowledge Check awards 20 points per correct answer. Phishing and Link Decoder award a rounded percentage of correct answers. UPI Practice Call awards 100 for independently verifying the refund, 75 for declining the payment request, or zero for sending it. Before You Post grades the first draft of each of five posts. Each draft earns 20 points if it hides exactly the private fields, 10 if it also hides useful details, or zero if private details remain visible. Corrections help you finish the exercise. The Arcade scoreboard shows all five bests and how many games you have mastered with a perfect score.
+Each game contributes up to 100 points. The leaderboard adds your best completed score in each game for a maximum of 600. Knowledge Check awards 20 points per correct answer. Phishing and Link Decoder award a rounded percentage of correct answers. UPI Practice Call awards 100 for independently verifying the refund, 75 for declining the payment request, or zero for sending it. Before You Post grades the first draft of each of five posts. Each draft earns 20 points if it hides exactly the private fields, 10 if it also hides useful details, or zero if private details remain visible. Corrections help you finish the exercise. Second Signal awards 10 points for the strongest verification step and 10 for the best response in each of five cases. The Arcade scoreboard shows all six bests and how many games you have mastered with a perfect score.
 
 The API grades submitted answers and checks possible call paths. The quiz also validates session ownership and question order. Scoring updates the personal best and total together. Recent round IDs prevent repeat saves from incrementing the game count within the retained history window. On first startup with the scoring migration, legacy per-game bests are capped at 100 and originals are retained.
 
@@ -93,6 +93,6 @@ After publishing, check both services independently. Sign in and check that the 
 
 ## Checks
 
-From client, run npm run build and npm test -- --watchAll=false --runInBand. From server, run node --test arcade.test.js privacy.test.js. These cover the client suite and the server scoring checks.
+From client, run npm run build and npm test -- --watchAll=false --runInBand. From server, run node --test arcade.test.js privacy.test.js secondSignal.test.js. These cover the client suite and the server scoring checks.
 
 See the [engineering overview](PROJECT_SUMMARY.md) for project structure, session handling, and API routes.

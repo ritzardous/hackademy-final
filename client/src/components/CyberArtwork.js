@@ -30,6 +30,16 @@ export default function CyberArtwork({ kind = 'brand', className, ...props }) {
       <path d="M59 50h16m-16 6h16m-13-6c12 0 12 12 0 12h-2l12 10" strokeWidth="3"/>
       <path d="M69 15q9 5 10 15M73 7q14 7 15 22M5 34l7 4M4 48l7-1" strokeWidth="3" strokeLinecap="round"/>
     </>,
+    secondSignal: <>
+      <rect x="13" y="29" width="59" height="48" fill={ink}/>
+      <rect x="9" y="24" width="59" height="48" fill={paper}/>
+      <path d="M9 24h59v12H9Z" fill={purple}/>
+      <path d="M16 30h7m-7 17h37m-37 10h24" strokeWidth="3"/>
+      <path d="m63 64 19 19 7-7-19-19" fill={purple}/>
+      <circle cx="61" cy="54" r="19" fill={lime}/>
+      <path d="m51 54 7 7 13-14" strokeWidth="4"/>
+      <path d="m71 21 8-9m-1 17 11-2" strokeWidth="3"/>
+    </>,
     privatePost: <>
       <g transform="rotate(-8 43 45)">
         <rect x="14" y="20" width="61" height="64" fill={ink}/>

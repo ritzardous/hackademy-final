@@ -5,9 +5,10 @@
 .hubHeader p { color: var(--muted); max-width: 650px; font-size: 17px; }
 .gamesGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .gameCard { display: flex; flex-direction: column; align-items: flex-start; border: var(--border); box-shadow: var(--hard-shadow); padding: 28px; text-decoration: none; color: var(--ink); background: var(--lavender-tint); transition: translate .2s, box-shadow .2s; }
+.secondSignal { background: var(--lime-tint); }
 .refundCall { background: var(--blue-tint); }
 .privatePost { background: var(--peach-tint); }
-.phishing { background: var(--lime-tint); }
+.phishing { background: var(--surface); }
 .linkDecoder { background: var(--surface); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .gameCard:hover { translate: -2px -4px; box-shadow: 7px 9px 0 var(--ink); } }
 .iconWrapper { display: grid; place-items: center; width: 68px; height: 68px; margin-bottom: 28px; border: var(--border); background: #fffef850; transform: rotate(-4deg); }
@@ -40,7 +41,7 @@
 .summary { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
 .summary a { font-size:15px; text-underline-offset:4px; }
 .summary strong svg { color:var(--violet-text); }
-.meters { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; font-weight:600; font-size:13px; }
+.meters { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; font-weight:600; font-size:13px; }
 .track { height:15px; background:var(--paper); border:var(--border); margin-bottom:5px; }
 .track i { display:block; height:100%; transform-origin:left; }
 .gameCard { position:relative; }

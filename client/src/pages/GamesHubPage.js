@@ -1,3 +1,4 @@
+import { ARCADE_GAME_COUNT, ARCADE_MAX_POINTS } from '../utils/arcade'
 import CyberArtwork from '../components/CyberArtwork'
 import { userAPI } from '../utils/api'
 import React, { useEffect, useState } from 'react'
@@ -7,7 +8,7 @@ import styles from '../styles/GamesHubPage.module.css'
 
 const games = [
   ['practiceCall', 'UPI call'], ['privacy', 'Before You Post'], ['mcq', 'Knowledge'],
-  ['phishing', 'Phishing'], ['linkDecoder', 'Links']
+  ['phishing', 'Phishing'], ['linkDecoder', 'Links'], ['secondSignal', 'Second Signal']
 ]
 
 function Scoreboard({ profile }) {
@@ -15,11 +16,11 @@ function Scoreboard({ profile }) {
   return <section className={styles.board} aria-label="Arcade progress">
     <div className={styles.total}>
       <strong><Trophy size={18}/> Arcade score</strong>
-      <div>{profile.score}<small> / 500</small></div>
+      <div>{profile.score}<small> / {ARCADE_MAX_POINTS}</small></div>
     </div>
     <div className={styles.breakdown}>
       <div className={styles.summary}>
-        <strong><Star size={17} fill="currentColor"/> {mastered} of 5 mastered</strong>
+        <strong><Star size={17} fill="currentColor"/> {mastered} of {ARCADE_GAME_COUNT} mastered</strong>
         <Link to="/leaderboard">Leaderboard <ArrowUpRight size={17}/></Link>
       </div>
       <div className={styles.meters}>
@@ -60,11 +61,20 @@ const GamesHubPage = ({ currentUser }) => {
       
       <div className={styles.hubHeader}>
         <h1>@{currentUser}'s Arcade</h1>
-        <p>Five games · 100 points each · Only your best round in each counts.</p>
+        <p>{ARCADE_GAME_COUNT} games · 100 points each · Only your best round in each counts.</p>
         {profile && <Scoreboard profile={profile}/>}
       </div>
 
       <div className={styles.gamesGrid}>
+        <Link to="/second-signal" className={`${styles.gameCard} ${styles.secondSignal}`}>
+          <div className={styles.iconWrapper}><CyberArtwork kind="secondSignal" className={styles.gameIcon} /></div>
+          <h2 className={styles.gameTitle}>Second Signal</h2>
+          {profile && <span className={styles.best} data-mastered={profile.bestScores.secondSignal === 100}>
+            {profile.bestScores.secondSignal === 100 ? <><Star size={15} fill="currentColor"/> Mastered · 100</> : <>Best <b>{profile.bestScores.secondSignal || 0}/100</b></>}
+          </span>}
+          <p className={styles.gameDescription}>Work an inbox full of believable requests. Pick one way to verify each story, then decide what to do.</p>
+          <div className={styles.playButton}><Play className={styles.playButtonIcon}/> Open the case files</div>
+        </Link>
         <Link to="/practice-call" className={`${styles.gameCard} ${styles.refundCall}`}>
           <div className={styles.iconWrapper}><CyberArtwork kind="refundCall" className={styles.gameIcon} /></div>
           <h2 className={styles.gameTitle}>UPI Practice Call</h2>
