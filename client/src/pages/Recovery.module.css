@@ -78,9 +78,9 @@
 @media print { .routes a[href^="mailto"],.contacts .actions { display:none; } }
 
 @media (prefers-reduced-motion:no-preference) {
-  .card > h2,.card article,.page [role="status"] { animation: revealStep .25s ease-out both; }
+  .card > h2,.card article,.page [role="status"] { animation: revealStep var(--motion-enter) var(--motion-out) both; }
   .options button { transition:background-color .18s, box-shadow .16s; }
-  .options button[aria-pressed=true] svg:last-child { animation: stamp .23s ease-out; }
+  .options button[aria-pressed=true] svg:last-child { animation: stamp var(--motion-quick) var(--motion-out); }
   .page article { transition:background-color .24s; }
   .page progress::-webkit-progress-value { transition:width .32s ease-out; }
   .page .primary:disabled svg:first-child { animation: blinkAction 1s ease-in-out 3; }

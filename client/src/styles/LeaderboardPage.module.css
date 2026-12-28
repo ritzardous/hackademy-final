@@ -43,7 +43,7 @@
 .headerIcon { width: 64px; height: 64px; } @media (max-width: 700px) { .headerIcon { width: 46px; height: 46px; } }
 
 @media (prefers-reduced-motion:no-preference) {
-  .statCard,.podiumItem { animation: scoreIn .32s ease-out backwards; }
+  .statCard,.podiumItem { animation: scoreIn var(--motion-enter) var(--motion-out) backwards; }
   .statCard:nth-child(2),.podiumItem:nth-child(2) { animation-delay:.06s; }
   .statCard:nth-child(3),.podiumItem:nth-child(3) { animation-delay:.12s; }
   @keyframes scoreIn { from { opacity:0; translate:0 6px; } }

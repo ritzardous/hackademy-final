@@ -89,18 +89,25 @@ export default function RadarPage() {
   const ready = Boolean(feed.checked)
   useEffect(() => {
     if (!playing || !ready) return
-    let last = performance.now()
-    let frame
-    function tick(now) {
-      if (!document.hidden && now - last >= 80) {
+    let timer
+    let last
+    function syncPlayback() {
+      clearInterval(timer)
+      if (document.hidden) return
+      last = performance.now()
+      timer = setInterval(() => {
+        const now = performance.now()
         const delta = Math.min(now - last, 200)
         last = now
         setElapsed(value => Math.min(26400, value + delta))
-      }
-      frame = requestAnimationFrame(tick)
+      }, 80)
     }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    syncPlayback()
+    document.addEventListener('visibilitychange', syncPlayback)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', syncPlayback)
+    }
   }, [playing, ready])
 
   useEffect(() => {

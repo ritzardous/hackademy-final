@@ -45,8 +45,8 @@
   .cta { width:100%; justify-content:center; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .photo,.feedback > div { animation:appear .23s ease-out; }
-  .document button[aria-pressed=true] b { animation:cover .16s ease-out; }
+  .photo,.feedback > div { animation:appear var(--motion-enter) var(--motion-out); }
+  .document button[aria-pressed=true] b { animation:cover var(--motion-quick) var(--motion-out); }
   @keyframes cover { from { clip-path:inset(0 100% 0 0); } }
   @keyframes appear { from { opacity:0; translate:0 5px; } }
 }

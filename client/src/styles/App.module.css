@@ -28,6 +28,6 @@
 @media(prefers-reduced-motion:reduce) { .loading span { animation:none; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pageContainer > :first-child:not(.loading) { animation: enterPage .24s ease-out; }
-  @keyframes enterPage { from { opacity:.6; translate:0 5px; } to { opacity:1; translate:0 0; } }
+  .pageContainer > :first-child:not(.loading) { animation: enterPage var(--motion-enter) var(--motion-out); }
+  @keyframes enterPage { from { opacity:.9; translate:0 3px; } to { opacity:1; translate:0 0; } }
 }

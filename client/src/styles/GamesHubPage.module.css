@@ -9,7 +9,7 @@
 .privatePost { background: var(--peach-tint); }
 .phishing { background: var(--lime-tint); }
 .linkDecoder { background: var(--surface); }
-.gameCard:hover { translate: -2px -4px; box-shadow: 7px 9px 0 var(--ink); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .gameCard:hover { translate: -2px -4px; box-shadow: 7px 9px 0 var(--ink); } }
 .iconWrapper { display: grid; place-items: center; width: 68px; height: 68px; margin-bottom: 28px; border: var(--border); background: #fffef850; transform: rotate(-4deg); }
 .gameIcon { width: 34px; height: 34px; }
 .gameTitle { font-size: 28px; margin-bottom: 15px; }

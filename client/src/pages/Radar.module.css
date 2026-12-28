@@ -10,7 +10,7 @@
 .map { background:radial-gradient(#404151 1px,transparent 1px) 0 0/20px 20px,radial-gradient(ellipse,#303247,#171c26 80%); color:white; border-right:var(--border); text-align:center; }
 .caption { font:600 13px 'JetBrains Mono',monospace; letter-spacing:.07em; color:#d8cbff; }
 .map svg { width:100%; min-height:0; flex:1; }
-.map path { stroke:#20202d; stroke-width:1; transition:fill .85s ease; }
+.map path { stroke:#20202d; stroke-width:1; transition:fill .46s var(--motion-out); }
 .map path:hover { fill:var(--lime); }
 .key { justify-content:center; font-size:12px; flex-wrap:wrap; }
 .key i { display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:middle; }
@@ -61,7 +61,7 @@
 .strip i { flex:1; background:#dcd2f5; }
 .strip i[data-current=true] { background:#7247ba; }
 @media(prefers-reduced-motion:no-preference) {
-  .feature { animation:resolve .38s cubic-bezier(.2,.72,.25,1); }
+  .feature { animation:resolve var(--motion-enter) var(--motion-out); }
   @keyframes resolve { from { opacity:0; translate:0 6px; } to { opacity:1; translate:0 0; } }
   .strip i { transition:background-color .45s; }
 }

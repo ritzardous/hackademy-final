@@ -8,7 +8,7 @@
 .articleCard { border: var(--border); box-shadow: var(--hard-shadow); background: var(--surface); padding: 0; text-decoration: none; transition: translate .2s, box-shadow .2s; display: flex; min-width: 0; }
 
 
-.articleCard:hover { translate: -2px -4px; box-shadow: 7px 9px 0 var(--ink); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .articleCard:hover { translate: -2px -4px; box-shadow: 7px 9px 0 var(--ink); } }
 .articleContent { display: flex; flex-direction: column; width: 100%; }
 
 .articleContent h2 { font-size: 25px; margin-bottom: 15px; }

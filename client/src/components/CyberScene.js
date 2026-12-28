@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { visibleAnimation } from '../utils/visibleAnimation'
 import { ShieldCheck } from 'lucide-react'
 import styles from '../styles/LandingPage.module.css'
 
@@ -6,8 +7,12 @@ import styles from '../styles/LandingPage.module.css'
 export default function CyberScene({ paused }) {
   const hostRef = useRef(null)
   const pauseRef = useRef(paused)
+  const animationRef = useRef(null)
   const [ready, setReady] = useState(false)
-  useEffect(() => { pauseRef.current = paused }, [paused])
+  useEffect(() => {
+    pauseRef.current = paused
+    animationRef.current?.update()
+  }, [paused])
   useEffect(() => {
     const host = hostRef.current
     let disposed = false
@@ -82,6 +87,7 @@ export default function CyberScene({ paused }) {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
       const pointer = { x: 0, y: 0 }
       const move = event => {
+        if (event.pointerType !== 'mouse' || pauseRef.current || reducedMotion.matches) return
         const rect = host.getBoundingClientRect()
         pointer.x = ((event.clientX - rect.left) / rect.width - 0.5) * 0.65
         pointer.y = ((event.clientY - rect.top) / rect.height - 0.5) * 0.3
@@ -89,7 +95,8 @@ export default function CyberScene({ paused }) {
       const leave = () => { pointer.x = 0; pointer.y = 0 }
       host.addEventListener('pointermove', move)
       host.addEventListener('pointerleave', leave)
-      let visible = true, frame = 0, last = 0, elapsed = 0
+      let elapsed = 0
+      let contextAvailable = true
       const resize = new ResizeObserver(() => {
         const { width, height } = host.getBoundingClientRect()
         if (!width || !height) return
@@ -99,31 +106,27 @@ export default function CyberScene({ paused }) {
         renderer.render(scene, camera)
       })
       resize.observe(host)
-      const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
-      visibility.observe(host)
       lock.rotation.set(-0.12, -0.38, -0.16)
-      const tick = time => {
-        frame = requestAnimationFrame(tick)
-        const delta = Math.min((time - last) / 1000, 0.05)
-        last = time
-        if (!visible || document.hidden || pauseRef.current || reducedMotion.matches) return
+      const animation = visibleAnimation(host, () => contextAvailable && !pauseRef.current && !reducedMotion.matches, delta => {
         elapsed += delta
-        lock.rotation.y += (-0.38 + pointer.x - lock.rotation.y) * 0.045
-        lock.rotation.x += (-0.12 + pointer.y - lock.rotation.x) * 0.045
+        lock.rotation.y += (-0.38 + pointer.x - lock.rotation.y) * (1 - Math.exp(-2.8 * delta))
+        lock.rotation.x += (-0.12 + pointer.y - lock.rotation.x) * (1 - Math.exp(-2.8 * delta))
         lock.position.y = Math.sin(elapsed * 1.2) * 0.08
         orbit.rotation.y = elapsed * 0.08
         bits.forEach((bit, i) => { bit.rotation.x = elapsed * 0.3 + i; bit.rotation.y = elapsed * 0.4 })
         renderer.render(scene, camera)
-      }
+      })
+      animationRef.current = animation
+      reducedMotion.addEventListener('change', animation.update)
       renderer.render(scene, camera)
-      frame = requestAnimationFrame(tick)
       setReady(true)
-      const contextLost = event => { event.preventDefault(); setReady(false) }
+      const contextLost = event => { event.preventDefault(); contextAvailable = false; animation.update(); setReady(false) }
       renderer.domElement.addEventListener('webglcontextlost', contextLost)
       cleanup = () => {
-        cancelAnimationFrame(frame)
+        animation.dispose()
+        animationRef.current = null
+        reducedMotion.removeEventListener('change', animation.update)
         resize.disconnect()
-        visibility.disconnect()
         host.removeEventListener('pointermove', move)
         host.removeEventListener('pointerleave', leave)
         renderer.domElement.removeEventListener('webglcontextlost', contextLost)

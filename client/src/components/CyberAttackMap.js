@@ -1,3 +1,4 @@
+import { visibleAnimation } from '../utils/visibleAnimation'
 import React, { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -38,7 +39,7 @@ export default function CyberAttackMap() {
     let cancelled = false, cleanup = () => {}
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const intro = gsap.context(() => {
-      if (!motion.matches) gsap.from(panel.current, { y: 24, opacity: 0, duration: .7, scrollTrigger: { trigger: panel.current, start: 'top 95%', once: true } })
+      if (!motion.matches) gsap.from(panel.current, { y: 8, opacity: .85, duration: .24, scrollTrigger: { trigger: panel.current, start: 'top 95%', once: true } })
     }, panel)
     import('three').then(T => {
       if (cancelled) return
@@ -109,7 +110,7 @@ export default function CyberAttackMap() {
       scene.add(new T.Points(stars, mat(T.PointsMaterial, { color: 0xae99e7, size: .025, transparent: true, opacity: .5 })))
       const rotation = { yaw: -.3, pitch: .15, velocity: 0, dragging: false, paused: false, clock: 0, lastInput: -10, dirty: true }
       interaction.current = rotation
-      let visible = true, frame, last = 0, elapsed = 0, currentRoute = -1, previousX = 0, previousY = 0
+      let elapsed = 0, currentRoute = -1, previousX = 0, previousY = 0
       const down = event => {
         if (event.button !== 0 || rotation.dragging) return
         rotation.dragging = true; rotation.velocity = 0; previousX = event.clientX; previousY = event.clientY
@@ -121,6 +122,7 @@ export default function CyberAttackMap() {
         rotation.yaw += dx * .008; rotation.pitch = Math.max(-1.1, Math.min(1.1, rotation.pitch + dy * .005))
         rotation.velocity = Math.max(-.06, Math.min(.06, dx * .005)); rotation.dirty = true
         previousX = event.clientX; previousY = event.clientY; rotation.lastInput = elapsed
+        animation.update()
       }
       const up = event => {
         rotation.dragging = false; rotation.lastInput = elapsed; delete element.dataset.dragging
@@ -142,13 +144,8 @@ export default function CyberAttackMap() {
         camera.aspect = width / height; camera.updateProjectionMatrix(); renderer.setSize(width, height); renderer.render(scene, camera)
       })
       resize.observe(element)
-      const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
-      observer.observe(element)
-      const tick = time => {
-        frame = requestAnimationFrame(tick)
-        const delta = Math.min((time - last) / 1000, .05); last = time
-        if (!visible || document.hidden) return
-        if ((rotation.paused || motion.matches) && !rotation.dirty) return
+      let contextAvailable = true
+      const animation = visibleAnimation(element, () => contextAvailable && (rotation.dirty || (!rotation.paused && !motion.matches)), delta => {
         if (!rotation.paused && !motion.matches) {
           elapsed += delta; rotation.clock = elapsed
           const nextRoute = Math.floor(elapsed / 3.5) % attacks.length
@@ -164,17 +161,18 @@ export default function CyberAttackMap() {
         rotation.dirty = false
         globe.rotation.y = rotation.yaw; globe.rotation.x = rotation.pitch
         attacks.forEach((attack, i) => {
-          attack.packet.position.copy(attack.path.getPointAt((elapsed * (.2 + i * .015) + i / 8) % 1))
+          attack.path.getPointAt((elapsed * (.2 + i * .015) + i / 8) % 1, attack.packet.position)
           attack.packet.scale.setScalar(i === currentRoute ? 1.8 : 1)
         })
         renderer.render(scene, camera)
-      }
-      frame = requestAnimationFrame(tick)
+      })
+      rotation.requestRender = animation.update
+      motion.addEventListener('change', animation.update)
       setReady(true)
-      const lost = event => { event.preventDefault(); setReady(false) }
+      const lost = event => { event.preventDefault(); contextAvailable = false; animation.update(); setReady(false) }
       renderer.domElement.addEventListener('webglcontextlost', lost)
       cleanup = () => {
-        cancelAnimationFrame(frame); resize.disconnect(); observer.disconnect(); attacks.forEach(attack => { gsap.killTweensOf(attack.material); gsap.killTweensOf(attack.material.color) }); interaction.current = null
+        animation.dispose(); motion.removeEventListener('change', animation.update); resize.disconnect(); attacks.forEach(attack => { gsap.killTweensOf(attack.material); gsap.killTweensOf(attack.material.color) }); interaction.current = null
         element.removeEventListener('pointerdown', down); element.removeEventListener('pointermove', move); element.removeEventListener('pointerup', up); element.removeEventListener('pointercancel', up)
         renderer.domElement.removeEventListener('webglcontextlost', lost)
         scene.traverse(object => object.geometry?.dispose()); materials.forEach(material => material.dispose()); glowTexture.dispose()
@@ -194,6 +192,7 @@ export default function CyberAttackMap() {
       if (event.key === 'ArrowUp') rotation.pitch = Math.max(-1.1, rotation.pitch - .1)
       if (event.key === 'ArrowDown') rotation.pitch = Math.min(1.1, rotation.pitch + .1)
       rotation.velocity = 0; rotation.dirty = true; rotation.lastInput = rotation.clock
+      rotation.requestRender()
     }
   }
   return <section className={styles.panel} ref={panel} aria-labelledby="attack-map-title">
