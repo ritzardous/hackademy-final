@@ -180,3 +180,12 @@
   .landingPage:not(.motionPaused) .moduleCard:hover .moduleIcon svg { transform: rotate(-8deg) scale(1.05); }
   .footer > div a:hover { color: var(--violet-text); text-decoration-color: currentColor; }
 }
+
+.unlockLock { position: absolute; inset: 0; display: grid; justify-items: center; align-items: end; padding: 14px; border: 0; color: var(--ink); background: transparent; }
+.unlockLock > span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; background: var(--surface); border: var(--border); box-shadow: 2px 2px 0 currentColor; font-size: 13px; font-weight: 700; }
+.unlockLock[aria-disabled="true"] { cursor: default; }
+.unlockLock:focus-visible { outline-offset: -5px; }
+.unlockLock:focus-visible > span { background: var(--lime); }
+@media (hover: hover) {
+  .unlockLock[aria-disabled="false"]:hover > span { background: var(--lime); }
+}

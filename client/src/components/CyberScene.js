@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { visibleAnimation } from '../utils/visibleAnimation'
-import { ShieldCheck } from 'lucide-react'
+import { KeyRound, ShieldCheck } from 'lucide-react'
 import styles from '../styles/LandingPage.module.css'
 
 // The hero content and CSS fallback work independently of the WebGL chunk.
@@ -8,7 +8,9 @@ export default function CyberScene({ paused }) {
   const hostRef = useRef(null)
   const pauseRef = useRef(paused)
   const animationRef = useRef(null)
+  const unlockRef = useRef(null)
   const [ready, setReady] = useState(false)
+  const [lockState, setLockState] = useState('locked')
   useEffect(() => {
     pauseRef.current = paused
     animationRef.current?.update()
@@ -23,6 +25,7 @@ export default function CyberScene({ paused }) {
       try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' }) } catch { return }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
       renderer.setClearColor(0x000000, 0)
+      renderer.domElement.setAttribute('aria-hidden', 'true')
       host.appendChild(renderer.domElement)
       const scene = new THREE.Scene()
       const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 30)
@@ -90,13 +93,15 @@ export default function CyberScene({ paused }) {
       bow.position.z = 0.67
       key.add(bow)
 
+      const unlockDuration = 3.92
+
       function animateUnlock(time) {
         const insert = THREE.MathUtils.smoothstep(time, 0.65, 1.65)
         const turn = THREE.MathUtils.smoothstep(time, 1.8, 2.25)
         const lift = THREE.MathUtils.smoothstep(time, 2.18, 2.55)
         const swing = THREE.MathUtils.smoothstep(time, 2.45, 3.02)
         const withdraw = THREE.MathUtils.smoothstep(time, 3.05, 3.92)
-        key.visible = time > 0.65 && time < 3.92
+        key.visible = time > 0.65 && time < unlockDuration
         key.position.set(2.65 * (1 - insert + withdraw), -0.32 - 0.3 * withdraw, 0.27 + 0.65 * (1 - insert + withdraw))
         key.rotation.set(0, 0.85 * (1 - insert + withdraw), -1.35 * turn * (1 - withdraw))
         hinge.position.y = 0.42 * lift
@@ -132,6 +137,24 @@ export default function CyberScene({ paused }) {
       host.addEventListener('pointermove', move)
       host.addEventListener('pointerleave', leave)
       let elapsed = 0
+      let unlockTime = null
+
+      function finishUnlock() {
+        unlockTime = unlockDuration
+        animateUnlock(unlockTime)
+        renderer.render(scene, camera)
+        setLockState('unlocked')
+      }
+
+      unlockRef.current = () => {
+        if (unlockTime !== null) return
+        if (pauseRef.current || reducedMotion.matches) {
+          finishUnlock()
+          return
+        }
+        unlockTime = 0.45
+        setLockState('unlocking')
+      }
       let contextAvailable = true
       const resize = new ResizeObserver(() => {
         const { width, height } = host.getBoundingClientRect()
@@ -145,7 +168,11 @@ export default function CyberScene({ paused }) {
       lock.rotation.set(-0.12, -0.38, -0.16)
       const animation = visibleAnimation(host, () => contextAvailable && !pauseRef.current && !reducedMotion.matches, delta => {
         elapsed += delta
-        if (elapsed < 3.92 + delta) animateUnlock(elapsed)
+        if (unlockTime !== null && unlockTime < unlockDuration) {
+          unlockTime += delta
+          if (unlockTime >= unlockDuration) finishUnlock()
+          else animateUnlock(unlockTime)
+        }
         lock.rotation.y += (-0.38 + pointer.x - lock.rotation.y) * (1 - Math.exp(-2.8 * delta))
         lock.rotation.x += (-0.12 + pointer.y - lock.rotation.x) * (1 - Math.exp(-2.8 * delta))
         lock.position.y = Math.sin(elapsed * 1.2) * 0.08
@@ -154,7 +181,11 @@ export default function CyberScene({ paused }) {
         renderer.render(scene, camera)
       })
       animationRef.current = animation
-      reducedMotion.addEventListener('change', animation.update)
+      const motionChanged = () => {
+        if (contextAvailable && reducedMotion.matches && unlockTime !== null && unlockTime < unlockDuration) finishUnlock()
+        animation.update()
+      }
+      reducedMotion.addEventListener('change', motionChanged)
       renderer.render(scene, camera)
       setReady(true)
       const contextLost = event => { event.preventDefault(); contextAvailable = false; animation.update(); setReady(false) }
@@ -162,7 +193,8 @@ export default function CyberScene({ paused }) {
       cleanup = () => {
         animation.dispose()
         animationRef.current = null
-        reducedMotion.removeEventListener('change', animation.update)
+        unlockRef.current = null
+        reducedMotion.removeEventListener('change', motionChanged)
         resize.disconnect()
         host.removeEventListener('pointermove', move)
         host.removeEventListener('pointerleave', leave)
@@ -176,5 +208,16 @@ export default function CyberScene({ paused }) {
     }).catch(() => { /* Keep the CSS fallback if WebGL cannot initialize. */ })
     return () => { disposed = true; cleanup() }
   }, [])
-  return <div className={styles.scene} ref={hostRef} aria-hidden="true"><div className={`${styles.lockFallback} ${ready ? styles.fallbackHidden : ''}`}><ShieldCheck size={130} strokeWidth={1.4} /></div></div>
+  return (
+    <div className={styles.scene} ref={hostRef}>
+      <div aria-hidden="true" className={`${styles.lockFallback} ${ready ? styles.fallbackHidden : ''}`}>
+        <ShieldCheck size={130} strokeWidth={1.4} />
+      </div>
+      {ready && (
+        <button type="button" className={styles.unlockLock} aria-disabled={lockState !== 'locked'} onClick={() => unlockRef.current?.()}>
+          <span><KeyRound size={15} aria-hidden="true" /> {lockState === 'locked' ? 'Unlock' : lockState === 'unlocking' ? 'Unlocking…' : 'Unlocked'}</span>
+        </button>
+      )}
+    </div>
+  )
 }
