@@ -73,3 +73,7 @@
   @keyframes feedbackIn { from { opacity:0; translate:0 7px; } }
   @keyframes settleChoice { 50% { scale:.99; } }
 }
+
+:global([data-theme="dark"]) .messageHeader, :global([data-theme="dark"]) .feedbackPanel, :global([data-theme="dark"]) .scoreDisplay { background:#352c49; color:var(--ink); }
+:global([data-theme="dark"]) .feedbackCorrect { background:#304126; }
+:global([data-theme="dark"]) .feedbackIncorrect, :global([data-theme="dark"]) .incorrectOption { background:#583633; }

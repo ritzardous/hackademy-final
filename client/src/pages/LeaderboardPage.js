@@ -134,22 +134,22 @@ const LeaderboardPage = ({ currentUser }) => {
               </defs>
               <CartesianGrid
                 strokeDasharray='3 3'
-                stroke='#c4c9b7'
+                stroke='var(--line-subtle)'
               />
-              <XAxis dataKey='month' stroke='#62675a' />
-              <YAxis stroke='#62675a' allowDecimals={false} width={36} />
+              <XAxis dataKey='month' stroke='var(--muted)' />
+              <YAxis stroke='var(--muted)' allowDecimals={false} width={36} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#fffef8',
-                  border: '2px solid #20221f',
+                  backgroundColor: 'var(--surface)',
+                  border: 'var(--border)',
                   borderRadius: '0',
-                  color: '#20221f',
+                  color: 'var(--ink)',
                   padding: '12px',
-                  boxShadow: '4px 4px 0 #20221f',
+                  boxShadow: 'var(--hard-shadow)',
                 }}
-                cursor={{ fill: '#eae4f4' }}
+                cursor={{ fill: 'var(--chart-hover)' }}
               />
-              <Legend wrapperStyle={{ color: '#20221f' }} />
+              <Legend wrapperStyle={{ color: 'var(--ink)' }} />
               <Bar
                 dataKey='games'
                 name='Games played'
@@ -161,7 +161,7 @@ const LeaderboardPage = ({ currentUser }) => {
                 <LabelList
                   dataKey='games'
                   position='top'
-                  fill='#20221f'
+                  fill='var(--ink)'
                 />
               </Bar>
             </BarChart>
@@ -183,22 +183,22 @@ const LeaderboardPage = ({ currentUser }) => {
                   <stop offset='100%' stopColor='#bca5ec' />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray='3 3' horizontal={true} vertical={false} stroke='#c4c9b7' />
-              <XAxis type="number" stroke='#62675a' />
-              <YAxis dataKey='username' type="category" stroke='#62675a' width={108} tickFormatter={name => name.length > 13 ? `${name.slice(0, 12)}…` : name} tickLine={false} axisLine={false} style={{fontSize: '0.8rem'}} />
+              <CartesianGrid strokeDasharray='3 3' horizontal={true} vertical={false} stroke='var(--line-subtle)' />
+              <XAxis type="number" stroke='var(--muted)' />
+              <YAxis dataKey='username' type="category" stroke='var(--muted)' width={108} tickFormatter={name => name.length > 13 ? `${name.slice(0, 12)}…` : name} tickLine={false} axisLine={false} style={{fontSize: '0.8rem'}} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#fffef8',
-                  border: '2px solid #20221f',
+                  backgroundColor: 'var(--surface)',
+                  border: 'var(--border)',
                   borderRadius: '0',
-                  color: '#20221f',
+                  color: 'var(--ink)',
                   padding: '12px',
-                  boxShadow: '4px 4px 0 #20221f',
+                  boxShadow: 'var(--hard-shadow)',
                 }}
-                cursor={{ fill: '#eae4f4' }}
+                cursor={{ fill: 'var(--chart-hover)' }}
               />
               <Bar dataKey='score' name='Points' fill='url(#colorScores)' radius={[0, 3, 3, 0]} stroke="#594082" strokeWidth={1} barSize={25}>
-                <LabelList dataKey='score' position='right' fill='#20221f' style={{fontFamily: 'Space Grotesk', fontWeight: 'bold'}}/>
+                <LabelList dataKey='score' position='right' fill='var(--ink)' style={{fontFamily: 'Space Grotesk', fontWeight: 'bold'}}/>
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -243,8 +243,8 @@ const LeaderboardPage = ({ currentUser }) => {
               Your Current Rank:{' '}
               {(() => {
                  const myRank = leaderboard.findIndex(u => u.username === currentUser.toLowerCase()) + 1;
-                 if (myRank > 0) return <span style={{color: '#7755ab', fontSize: '1.6rem', marginLeft: '10px'}}>#{myRank}</span>
-                 return <span style={{color: '#7755ab', fontSize: '1.4rem', marginLeft: '10px'}}>Unranked</span>
+                 if (myRank > 0) return <span style={{color: 'var(--violet-text)', fontSize: '1.6rem', marginLeft: '10px'}}>#{myRank}</span>
+                 return <span style={{color: 'var(--violet-text)', fontSize: '1.4rem', marginLeft: '10px'}}>Unranked</span>
               })()}
            </h3>
         </div>

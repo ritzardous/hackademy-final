@@ -69,3 +69,6 @@
   .backLink svg { transition:translate .2s; }
   .backLink:hover svg { translate:-4px 0; }
 }
+
+:global([data-theme="dark"]) .bentoCard p, :global([data-theme="dark"]) .bentoCard ul, :global([data-theme="dark"]) .randomText, :global([data-theme="dark"]) .contents nav a { color:var(--muted); }
+:global([data-theme="dark"]) .contents nav a:hover, :global([data-theme="dark"]) .contents nav a[aria-current] { color:var(--ink); background:#382e4d; }

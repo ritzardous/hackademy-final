@@ -5,9 +5,9 @@
 .heroContent { min-width: 0; }
 .heroTagline { font-size: 15px; font-weight: 600; color: #7755ab; }
 .hero h1 { font-size: clamp(48px, min(5.5vw, 9svh), 78px); line-height: 1.04; letter-spacing: -.06em; font-weight: 900; margin: 16px 0 22px; font-family: 'DM Sans', sans-serif; }
-.scammer { color: #76609f; position: relative; display: inline-block; }
+.scammer { color: var(--violet-text); position: relative; display: inline-block; }
 .scammer svg { position: absolute; width: 104%; height: 14px; bottom: -4px; left: -2%; fill: none; stroke: var(--lime); stroke-width: 5; }
-.titleDot, .purpleDot { color: #7d5eb0; }
+.titleDot, .purpleDot { color: var(--violet-text); }
 .heroSubtitle { font-size: 16px; line-height: 1.65; max-width: 430px; color: var(--muted); }
 .heroStrong { margin-top: 12px; font-size: 16px; line-height: 1.55; font-weight: 700; }
 .ctaGroup { display: flex; gap: 22px; align-items: center; margin-top: 22px; }
@@ -18,19 +18,19 @@
 .heroFootnote span { display: flex; gap: 5px; align-items: center; }
 .heroFootnote svg { color: #527633; }
 .heroArt { position: relative; padding: 18px 0; min-width: 0; }
-.visualFrame { border: var(--border); background: #e7e9de; box-shadow: 8px 8px 0 var(--ink); transform: rotate(-2deg); }
+.visualFrame { border: var(--border); background: #e9e4f2; box-shadow: 8px 8px 0 var(--ink); transform: rotate(-2deg); }
 .frameHeader { background: var(--ink); color: var(--paper); display: flex; align-items: center; justify-content: space-between; padding: 12px 17px; font-size: 14px; font-weight: 600; }
 .frameHeader > span:first-child { display: flex; align-items: center; gap: 8px; }
 .windowDots { font-size: 10px; color: #b6b8ae; letter-spacing: 3px; }
 .sceneArea { position: relative; height: clamp(270px, 42svh, 365px); background-image: linear-gradient(#20221f0c 1px, transparent 1px), linear-gradient(90deg, #20221f0c 1px, transparent 1px); background-size: 28px 28px; overflow: hidden; }
-.orbitWord { font: 900 clamp(65px, 6vw, 88px)/.93 'DM Sans', sans-serif; color: #cfd2c3; position: absolute; top: 28%; left: 30px; letter-spacing: -5px; }
+.orbitWord { font: 900 clamp(65px, 6vw, 88px)/.93 'DM Sans', sans-serif; color: #cfc5e1; position: absolute; top: 28%; left: 30px; letter-spacing: -5px; }
 .scene { position: absolute; inset: 0; z-index: 1; }
 .scene canvas { width: 100%; height: 100%; display: block; }
 .lockFallback { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg); background: var(--lime); border: 3px solid var(--ink); padding: 25px; border-radius: 22px; box-shadow: 10px 10px 0 #20221f40; }
 .fallbackHidden { display: none; }
 .frameFooter { border-top: var(--border); height: 18px; background: var(--lime); }
 .threatSticker { position: absolute; z-index: 3; background: var(--surface); border: var(--border); padding: 14px; box-shadow: 4px 4px 0 var(--ink); left: -25px; bottom: 5px; display: flex; align-items: center; gap: 12px; transform: rotate(4deg); }
-.stickerIcon { background: #eedbba; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--ink); flex-shrink: 0; }
+.stickerIcon { background: var(--peach-tint); color: var(--ink); width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--ink); flex-shrink: 0; }
 .threatSticker div { display: flex; flex-direction: column; gap: 3px; }
 .threatSticker strong { font-size: 14px; }
 .threatSticker div > span { font-size: 13px; color: var(--muted); }
@@ -48,9 +48,9 @@
 .moduleGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .moduleCard { border: var(--border); box-shadow: 4px 4px 0 var(--ink); padding: 22px; display: flex; flex-direction: column; min-width: 0; transition: box-shadow .2s, translate .2s; }
 a.moduleCard:hover { translate: -2px -5px; box-shadow: 7px 9px 0 var(--ink); }
-.purple { background: var(--purple); }
-.green { background: var(--lime); }
-.paper { background: #ebe8dc; }
+.purple { background: var(--lavender-tint); }
+.green { background: var(--lime-tint); }
+.paper { background: var(--blue-tint); }
 .dark { background: var(--ink); color: var(--paper); box-shadow: 4px 4px 0 #909187; }
 .cardTop { display: flex; align-items: center; justify-content: flex-end; height: 27px; }
 .soon { font-size: 13px; border: 1px solid #939b84; padding: 3px 7px; color: #d8dccf; }
@@ -72,19 +72,19 @@ a.moduleCard:hover .moduleIcon svg { transform: rotate(-12deg) scale(1.1); }
 .simulationBenefits { display: flex; flex-direction: column; gap: 12px; margin: 25px 0 30px; font-size: 15px; color: #d3d5ca; }
 .simulationBenefits span { display: flex; gap: 10px; align-items: center; }
 .simulationBenefits svg { color: var(--lime); }
-.simulationIntro .primaryBtn { color: var(--ink); box-shadow: 4px 4px 0 var(--paper); }
+.simulationIntro .primaryBtn, .demoBody .primaryBtn { color: var(--ink); box-shadow: 4px 4px 0 var(--paper); }
 .demoWindow { background: var(--paper); border: var(--border); box-shadow: 7px 7px 0 var(--purple); color: var(--ink); transform: rotate(1.5deg); align-self: center; }
-.demoHeader { padding: 14px 20px; background: var(--purple); border-bottom: var(--border); font-size: 15px; font-weight: 600; }
+.demoHeader { padding: 14px 20px; background: var(--lavender-tint); border-bottom: var(--border); font-size: 15px; font-weight: 600; }
 .demoHeader > span { display: flex; align-items: center; gap: 9px; }
 .demoBody { padding: 25px; }
 .messageSender { display: flex; align-items: center; gap: 12px; }
-.senderAvatar { background: #e1e3d7; border: 1px solid var(--ink); padding: 10px; font: 14px 'JetBrains Mono', monospace; }
+.senderAvatar { background: var(--blue-tint); border: 1px solid var(--ink); padding: 10px; font: 14px 'JetBrains Mono', monospace; }
 .messageSender > div { flex: 1; display: flex; flex-direction: column; }
 .messageSender strong { font-size: 16px; }
 .messageSender small { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.messageSender > svg { color: #92623c; }
+.messageSender > svg { color: var(--warning-icon, #8d4b22); }
 .message { font-size: 16px; line-height: 1.75; margin: 18px 0 12px; }
-.fakeLink { color: #7754aa; font: 13px/1.7 'JetBrains Mono', monospace; background: #b09be322; padding: 5px 7px; display: inline-block; overflow-wrap: anywhere; }
+.fakeLink { color: var(--violet-text); font: 13px/1.7 'JetBrains Mono', monospace; background: #b09be322; padding: 5px 7px; display: inline-block; overflow-wrap: anywhere; }
 .demoQuestion { font: 700 23px 'Space Grotesk', sans-serif; margin-top: 24px; }
 .answerButtons { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 15px; }
 .answerButtons button { border: var(--border); display: flex; justify-content: center; align-items: center; gap: 7px; padding: 11px; min-height: 48px; background: transparent; color: var(--ink); font-size: 15px; font-weight: 700; box-shadow: 2px 2px 0 var(--ink); }
@@ -150,3 +150,11 @@ a.moduleCard:hover .moduleIcon svg { transform: rotate(-12deg) scale(1.1); }
   .footer > div a { min-height: 44px; justify-content: center; }
   .footer > div a:last-child { flex-basis: 100%; font-size: 13px; color: var(--muted); }
 }
+
+:global([data-theme="dark"]) .frameHeader, :global([data-theme="dark"]) .demoHeader, :global([data-theme="dark"]) .simulationSection, :global([data-theme="dark"]) .dark, :global([data-theme="dark"]) .landingPage .darkBtn { background:#101018; color:#f7f2ff; }
+:global([data-theme="dark"]) .moduleCard p, :global([data-theme="dark"]) .fakeLink, :global([data-theme="dark"]) .scammer, :global([data-theme="dark"]) .purpleDot, :global([data-theme="dark"]) .titleDot { color:#d8c4ff; }
+:global([data-theme="dark"]) .paper, :global([data-theme="dark"]) .visualFrame, :global([data-theme="dark"]) .demoWindow, :global([data-theme="dark"]) .stickerIcon, :global([data-theme="dark"]) .senderAvatar { background:#2d293a; }
+:global([data-theme="dark"]) .landingPage { --warning-icon: #f9b78d; }
+:global([data-theme="dark"]) .simulationIntro h2 span { color:#c0f75b; }
+:global([data-theme="dark"]) .orbitWord { color:#5d536c; }
+:global([data-theme="dark"]) .primaryBtn:hover { background:#42552a; }

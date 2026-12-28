@@ -42,3 +42,19 @@
   .navInner > .start { padding: 8px 10px; gap: 6px; }
   .navInner .logo { font-size: 23px; gap: 5px; }
 }
+
+:global([data-theme="dark"]) .links a:hover, :global([data-theme="dark"]) .links .activeLink, :global([data-theme="dark"]) .links svg { color:#dbc5ff; }
+@media (max-width: 700px) {
+  .navInner { gap:10px; }
+  .navInner .logo { font-size:clamp(18px, 6vw, 25px); gap:4px; }
+  .navInner > .start { margin-left:auto; padding-inline:8px; gap:4px; }
+}
+@media (min-width:701px) and (max-width:1120px) {
+  .navInner { gap:10px; padding-inline:2%; }
+  .links { gap:10px; }
+  .links svg,.handle { display:none; }
+}
+@media (max-width:360px) {
+  .navInner { padding-inline:4%; gap:7px; }
+  .navInner > .start svg { display:none; }
+}

@@ -3,6 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/hackademy.svg" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('hackademy-theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {}
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Don’t let a scammer ruin your day. Learn to spot real-world scams, play safe cybersecurity simulations, and protect your people with Hackademy." />
     <meta name="theme-color" content="#f5f3eb" />

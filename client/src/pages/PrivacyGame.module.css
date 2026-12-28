@@ -50,3 +50,6 @@
   @keyframes cover { from { clip-path:inset(0 100% 0 0); } }
   @keyframes appear { from { opacity:0; translate:0 5px; } }
 }
+
+:global([data-theme="dark"]) .prompt b, :global([data-theme="dark"]) .post + div b { color:inherit; }
+:global([data-theme="dark"]) .bar b { color:var(--ink); }

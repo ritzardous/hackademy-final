@@ -1,3 +1,4 @@
+import ThemeSwitch from './ThemeSwitch'
 import CyberArtwork from './CyberArtwork'
 import React, { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
@@ -41,6 +42,7 @@ export default function Navbar({ currentUser, setUser }) {
         <div className={styles.account}><Link to="/games" className={styles.handle} title={'@' + currentUser}>@{currentUser}</Link><button onClick={logout} disabled={loggingOut} className={styles.logout} data-testid="logout-button"><LogOut size={17} /> {loggingOut ? 'Leaving…' : 'Log out'}</button></div> 
       </div>
       </> : <Link className={styles.start} to="/username">Log in <ArrowUpRight size={18} aria-hidden="true" /></Link>}
+      <ThemeSwitch />
     </div>
   </nav>
 }

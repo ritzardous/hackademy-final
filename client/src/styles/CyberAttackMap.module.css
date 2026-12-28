@@ -1,9 +1,9 @@
-.panel { display: grid; grid-template-columns: .9fr 1.3fr; align-items: center; margin-bottom: 35px; min-height: 360px; background: #14171b; color: var(--paper); border: var(--border); box-shadow: 5px 5px 0 var(--purple); overflow: hidden; background-image: radial-gradient(#ae99e71b 1px, transparent 1px); background-size: 20px 20px; }
+.panel { display: grid; grid-template-columns: .9fr 1.3fr; align-items: center; margin-bottom: 35px; min-height: 360px; background: #14171b; color: #f7f2ff; border: var(--border); box-shadow: 5px 5px 0 #ae99e7; overflow: hidden; background-image: radial-gradient(#ae99e71b 1px, transparent 1px); background-size: 20px 20px; }
 .panel h2 { position: relative; z-index: 1; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.1; padding: 32px; letter-spacing: -.04em; pointer-events: none; }
-.panel h2 > span { color: var(--lime); }
+.panel h2 > span { color: #c0f75b; }
 .visual { position: relative; height: 360px; min-width: 0; cursor: grab; touch-action: pan-y; background: radial-gradient(ellipse at center, #ae99e71c, transparent 68%); }
 .visual[data-dragging] { cursor: grabbing; }
-.visual:focus-visible { outline: 2px solid var(--lime); outline-offset: -7px; }
+.visual:focus-visible { outline: 2px solid #c0f75b; outline-offset: -7px; }
 .visual canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--purple); }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; color: #ae99e7; }
 @media (max-width: 700px) { .panel { grid-template-columns: 1fr; } .panel h2 { font-size: 34px; padding: 25px 24px 0; } .visual { height: 320px; } }

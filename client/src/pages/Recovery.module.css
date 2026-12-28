@@ -89,3 +89,17 @@
   @keyframes stamp { from { scale:.6; rotate:-15deg; } 70% { scale:1.15; } }
 }
 .page article:has(input:checked) { background:#eff6de; }
+
+:global([data-theme="dark"]) .grid aside, :global([data-theme="dark"]) .routes a { background:#352b49; }
+:global([data-theme="dark"]) .urgent { background:#523a2d; }
+:global([data-theme="dark"]) .page textarea, :global([data-theme="dark"]) .page select, :global([data-theme="dark"]) .page button { background:var(--surface); color:var(--ink); }
+:global([data-theme="dark"]) .page button:hover { background:#392e50; }
+:global([data-theme="dark"]) .page .primary, :global([data-theme="dark"]) .page .primary:hover { background:var(--lime); }
+:global([data-theme="dark"]) .options button[aria-pressed=true] { background:#4b3966; }
+:global([data-theme="dark"]) .actions button:not(.primary) { background:#463461; }
+:global([data-theme="dark"]) .page article:has(input:checked) { background:#303c28; }
+:global([data-theme="dark"]) .call { background:#382956; color:var(--ink); }
+:global([data-theme="dark"]) .page small, :global([data-theme="dark"]) .page details { color:var(--muted); }
+
+.options svg:first-child { color: var(--art-ink, #242129); }
+:global([data-theme="dark"]) .options button[aria-pressed=true] svg:first-child { background: var(--tile); }

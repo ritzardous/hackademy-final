@@ -67,3 +67,8 @@
 }
 @media(max-width:720px),(max-height:680px) { .strip { display:none; } }
 
+
+:global([data-theme="dark"]) .metrics div, :global([data-theme="dark"]) .feed a:hover { background:#392e50; }
+:global([data-theme="dark"]) .metrics div:last-child { background:var(--lime); }
+:global([data-theme="dark"]) .panel small, :global([data-theme="dark"]) .panel p, :global([data-theme="dark"]) .feature small { color:var(--muted); }
+:global([data-theme="dark"]) .switcher button[aria-pressed=true] { background:var(--purple); color:var(--ink); }

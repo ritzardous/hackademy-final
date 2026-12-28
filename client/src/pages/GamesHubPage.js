@@ -27,7 +27,7 @@ function Scoreboard({ profile }) {
           const best = profile.bestScores[id] || 0
           return <div key={id}>
             <div className={styles.track} role="meter" aria-label={name} aria-valuenow={best} aria-valuemin={0} aria-valuemax={100}>
-              <i style={{width: best + '%', background:best === 100 ? 'var(--lime)' : 'var(--purple)'}}/>
+              <i style={{width: best + '%', background:best === 100 ? 'var(--meter-complete)' : 'var(--violet-text)'}}/>
             </div>
             <span>{name}</span>
           </div>
@@ -65,7 +65,7 @@ const GamesHubPage = ({ currentUser }) => {
       </div>
 
       <div className={styles.gamesGrid}>
-        <Link to="/practice-call" className={styles.gameCard}>
+        <Link to="/practice-call" className={`${styles.gameCard} ${styles.refundCall}`}>
           <div className={styles.iconWrapper}><CyberArtwork kind="refundCall" className={styles.gameIcon} /></div>
           <h2 className={styles.gameTitle}>UPI Practice Call</h2>
           {profile && <span className={styles.best} data-mastered={profile.bestScores.practiceCall === 100}>
@@ -75,7 +75,7 @@ const GamesHubPage = ({ currentUser }) => {
           <div className={styles.playButton}><Play className={styles.playButtonIcon} /> Try a practice call</div>
         </Link>
         
-        <Link to="/before-you-post" className={styles.gameCard} style={{ background: '#ffce86' }}>
+        <Link to="/before-you-post" className={`${styles.gameCard} ${styles.privatePost}`}>
           <div className={styles.iconWrapper}><CyberArtwork kind="privatePost" className={styles.gameIcon} /></div>
           <h2 className={styles.gameTitle}>Before You Post</h2>
           {profile && <span className={styles.best} data-mastered={profile.bestScores.privacy === 100}>

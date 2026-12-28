@@ -3,7 +3,10 @@ import React from 'react'
 // Original, print-style illustrations: shared ink, offset silhouettes, and signal colors.
 // Decorative artwork stays out of the accessibility tree; adjacent copy names each item.
 export default function CyberArtwork({ kind = 'brand', className, ...props }) {
-  const ink = '#20221f', lime = '#c0f75b', purple = '#ae99e7', paper = '#fffef8'
+  const ink = 'var(--art-ink, #242129)'
+  const lime = 'var(--art-lime, #c0f75b)'
+  const purple = 'var(--art-lavender, #bca4f1)'
+  const paper = 'var(--art-paper, #fffaf0)'
   const drawings = {
     brand: <>
       <path d="M6 6H90V60L48 92 6 60Z" fill={ink} strokeWidth="5"/>
@@ -53,5 +56,5 @@ export default function CyberArtwork({ kind = 'brand', className, ...props }) {
     deepfake: <><path d="M19 17h60v64H19Z" fill={purple}/><path d="M49 17h30v64H49Z" fill={lime}/><path d="M49 17v64" stroke={ink} strokeDasharray="4 4"/><path d="M28 37h12m18 0h12m-38 23 8 4m17 0 9-9" fill="none" stroke={ink} strokeWidth="5"/><path d="M8 26V8h18m44 0h18v18M8 70v18h18m44 0h18V70" fill="none" stroke={ink}/></>,
     trophy: <><path d="M33 17h38v20c0 19-38 19-38 0Z" fill={ink}/><path d="M27 11h38v20c0 19-38 19-38 0Z" fill={lime}/><path d="M27 17H13v11c0 12 14 14 20 14m32-25h14v11c0 12-14 14-20 14M46 48v22" fill="none" stroke={ink}/><path d="M27 72h39v12H27Z" fill={purple}/><path d="m46 19 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill={purple}/></>,
   }
-  return <svg viewBox="0 0 96 96" fill="none" stroke={ink} strokeWidth="2.5" strokeLinejoin="round" className={className} aria-hidden="true" focusable="false" {...props}>{drawings[kind] || drawings.brand}</svg>
+  return <svg data-cyber-artwork={kind} viewBox="0 0 96 96" fill="none" stroke={ink} strokeWidth="2.5" strokeLinejoin="round" className={className} aria-hidden="true" focusable="false" {...props}>{drawings[kind] || drawings.brand}</svg>
 }

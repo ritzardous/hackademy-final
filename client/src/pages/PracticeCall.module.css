@@ -123,3 +123,8 @@
   .practice { min-height: calc(100dvh - var(--nav-height)); }
   .started .screen { min-height: clamp(350px, calc(100dvh - var(--nav-height) - 170px), 520px); }
 }
+
+:global([data-theme="dark"]) .phone .notice, :global([data-theme="dark"]) .phone .receipt { color:#242033; }
+:global([data-theme="dark"]) .phone .live { background:#c0f75b; }
+:global([data-theme="dark"]) .phone[data-call=true] .actions button:not(.end), :global([data-theme="dark"]) .phone[data-call=true] .notice { color:#242033; }
+:global([data-theme="dark"]) .phone[data-call=true] .actions button:not(.end) { background:#eee8ff; }

@@ -26,7 +26,7 @@ const topics = {
 export default function GuideIcon({ kind, className }) {
   const [Icon, accent, tint] = topics[kind]
   return (
-    <span className={className} style={{ '--accent': accent, '--tint': tint }} aria-hidden="true">
+    <span className={className} style={{ '--accent': accent, '--tint': tint, color: 'var(--art-ink, #242129)' }} aria-hidden="true">
       <Icon size={34} strokeWidth={2.1} />
     </span>
   )

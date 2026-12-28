@@ -2,7 +2,7 @@
 .ambientLight { display: none; }
 .heroSection { margin-bottom: 35px; }
 .heroTitle { display: flex; align-items: center; gap: 16px; font-size: clamp(34px, 4vw, 54px); margin-bottom: 18px; }
-.titleIcon { width: 44px; height: 44px; color: #7755ab; flex-shrink: 0; }
+.titleIcon { width: 44px; height: 44px; color: var(--violet-text); flex-shrink: 0; }
 .heroDescription { max-width: 680px; font-size: 17px; color: var(--muted); }
 .articlesGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .articleCard { border: var(--border); box-shadow: var(--hard-shadow); background: var(--surface); padding: 0; text-decoration: none; transition: translate .2s, box-shadow .2s; display: flex; min-width: 0; }
@@ -72,3 +72,6 @@
   .arrow { transition:translate .18s ease-out; }
   .articleCard:is(:hover,:focus-visible) .arrow { translate:3px -3px; }
 }
+
+:global([data-theme="dark"]) .articleContent, :global([data-theme="dark"]) .updateBanner { background:var(--surface); }
+:global([data-theme="dark"]) .articleContent p { color:var(--muted); }

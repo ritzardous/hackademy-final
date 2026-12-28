@@ -1,0 +1,5 @@
+.switch { flex:none; width:58px; height:44px; display:flex; align-items:center; justify-content:space-evenly; position:relative; border:var(--border); background:var(--surface); color:var(--ink); box-shadow:3px 3px var(--shadow, var(--ink)); }
+.switch svg { position:relative; z-index:1; pointer-events:none; }
+.switch span { position:absolute; left:3px; width:23px; height:30px; background:#c0f75b; border:2px solid #20221f; transition:translate .24s cubic-bezier(.2,.8,.25,1.25); }
+.switch[aria-checked=true] span { translate:25px 0; background:#c5adff; }
+.switch:not([aria-checked=true]) svg:first-child,.switch[aria-checked=true] svg:nth-child(2) { color:#20221f; }

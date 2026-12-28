@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-:global(:root) { --paper: #f5f3eb; --surface: #fffef8; --ink: #20221f; --muted: #62675a; --lime: #c0f75b; --purple: #ae99e7; --coral: #f0b493; --border: 2px solid var(--ink); --hard-shadow: 5px 5px 0 var(--ink); --nav-height: 78px; }
+:global(:root) { --paper: #f7f4eb; --surface: #fffdf7; --ink: #242129; --muted: #595361; --violet-text: #62429a; --lavender-tint: #e6dcfa; --lime-tint: #e7f5bc; --peach-tint: #ffe5cf; --blue-tint: #deedf9; --line-subtle: #d5cbdc; --lime: #c0f75b; --purple: #ae99e7; --coral: #f0b493; --border: 2px solid var(--ink); --hard-shadow: 5px 5px 0 var(--ink); --nav-height: 78px; }
 :global(*) { margin: 0; padding: 0; box-sizing: border-box; }
 :global(html), :global(body) { font-family: 'DM Sans', sans-serif; line-height: 1.6; color: var(--ink); background: var(--paper); min-height: 100%; overflow-x: clip; width: 100%; }
 :global(#root) { min-height: 100svh; }
@@ -46,3 +46,31 @@
   @keyframes dimIn { from { opacity:0; } }
   @keyframes openDialog { from { scale:.97; translate:0 6px; } }
 }
+:global(:root[data-theme="dark"]) {
+  color-scheme: dark;
+  --paper:#171621;
+  --surface:#232232;
+  --ink:#f7f2ff;
+  --muted:#c1b9d0;
+  --lime:#364621;
+  --purple:#463461;
+  --coral:#643831;
+  --art-ink:#221b30;
+  --art-paper:#fff3dc;
+  --art-lavender:#d3bafd;
+  --violet-text:#d3bafd;
+  --lavender-tint:#3e3153;
+  --lime-tint:#303d26;
+  --peach-tint:#49352f;
+  --blue-tint:#293b50;
+  --line-subtle:#574b68;
+  --shadow:#0c0b12;
+  --border:2px solid #8c7ca5;
+  --hard-shadow:5px 5px 0 var(--shadow);
+}
+:global(::view-transition-old(root)), :global(::view-transition-new(root)) {
+  animation:none;
+  mix-blend-mode:normal;
+}
+
+:global([data-theme="dark"] [data-cyber-artwork]) { filter: drop-shadow(1px 0 0 #ab94c8) drop-shadow(-1px 0 0 #ab94c8); }
