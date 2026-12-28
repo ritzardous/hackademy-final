@@ -72,3 +72,19 @@
 :global([data-theme="dark"]) .metrics div:last-child { background:var(--lime); }
 :global([data-theme="dark"]) .panel small, :global([data-theme="dark"]) .panel p, :global([data-theme="dark"]) .feature small { color:var(--muted); }
 :global([data-theme="dark"]) .switcher button[aria-pressed=true] { background:var(--purple); color:var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.switcher, .player) button:enabled svg:first-child { transition: translate var(--motion-quick) var(--motion-out); }
+  :is(.switcher, .player) button:enabled:focus-visible svg:first-child { translate: 2px 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.switcher, .player) button:enabled:hover svg:first-child { translate: 2px 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .switcher button { transition: background-color var(--motion-quick), color var(--motion-quick), border-color var(--motion-quick); }
+  .switcher button[aria-pressed=false]:focus-visible { border-color: var(--violet-text); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .switcher button[aria-pressed=false]:hover { background: var(--lavender-tint); }
+}

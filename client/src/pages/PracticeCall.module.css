@@ -128,3 +128,20 @@
 :global([data-theme="dark"]) .phone .live { background:#c0f75b; }
 :global([data-theme="dark"]) .phone[data-call=true] .actions button:not(.end), :global([data-theme="dark"]) .phone[data-call=true] .notice { color:#242033; }
 :global([data-theme="dark"]) .phone[data-call=true] .actions button:not(.end) { background:#eee8ff; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.tools, .phone) button:enabled svg:first-child { transition: translate var(--motion-quick) var(--motion-out); }
+  :is(.tools, .phone) button:enabled:focus-visible svg:first-child { translate: 2px 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.tools, .phone) button:enabled:hover svg:first-child { translate: 2px 0; }
+}
+
+.phone :is(button, a):focus-visible { outline-color: #cdb7ff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .phone .notice { transition: translate var(--motion-quick) var(--motion-out); }
+  .phone .notice:focus-visible { translate: 0 -2px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .phone .notice:hover { translate: 0 -2px; }
+}

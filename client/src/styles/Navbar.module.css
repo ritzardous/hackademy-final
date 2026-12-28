@@ -58,3 +58,11 @@
   .navInner { padding-inline:4%; gap:7px; }
   .navInner > .start svg { display:none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.start, .logout, .menuToggle) svg:first-child { transition: translate var(--motion-quick) var(--motion-out); }
+  :is(.start, .logout, .menuToggle):focus-visible svg:first-child { translate: 2px 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.start, .logout, .menuToggle):hover svg:first-child { translate: 2px 0; }
+}

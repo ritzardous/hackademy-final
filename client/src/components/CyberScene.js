@@ -28,9 +28,9 @@ export default function CyberScene({ paused }) {
       const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 30)
       camera.position.set(0, 0.25, 8.5)
       scene.add(new THREE.HemisphereLight(0xffffff, 0x52642a, 2.8))
-      const key = new THREE.DirectionalLight(0xffffff, 4)
-      key.position.set(-3, 5, 6)
-      scene.add(key)
+      const frontLight = new THREE.DirectionalLight(0xffffff, 4)
+      frontLight.position.set(-3, 5, 6)
+      scene.add(frontLight)
       const rim = new THREE.DirectionalLight(0xa99aff, 3)
       rim.position.set(4, 1, -2)
       scene.add(rim)
@@ -53,20 +53,56 @@ export default function CyberScene({ paused }) {
       const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.55, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: 0.09, bevelThickness: 0.09 }), green)
       body.position.set(0, -0.43, -0.27)
       lock.add(body)
+      // Pivot around the longer leg so it stays seated while the other end swings free.
+      const hinge = new THREE.Group()
+      hinge.position.set(-0.64, 0, 0)
+      lock.add(hinge)
       const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.15, 16, 56, Math.PI), chrome)
-      shackle.position.set(0, 0.83, 0)
-      lock.add(shackle)
-      for (const x of [-0.64, 0.64]) {
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.58, 16), chrome)
-        stem.position.set(x, 0.55, 0)
-        lock.add(stem)
+      shackle.position.set(0.64, 0.83, 0)
+      hinge.add(shackle)
+      for (const [x, length] of [[0, 1], [1.28, 0.54]]) {
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, length, 16), chrome)
+        stem.position.set(x, 0.83 - length / 2, 0)
+        hinge.add(stem)
       }
-      const keyhole = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), dark)
-      keyhole.position.set(0, -0.32, 0.385)
-      lock.add(keyhole)
+
+      const keyway = new THREE.Group()
+      keyway.position.set(0, -0.32, 0.385)
+      lock.add(keyway)
+      keyway.add(new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), dark))
       const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.3), dark)
-      slot.position.set(0, -0.51, 0.39)
-      lock.add(slot)
+      slot.position.set(0, -0.19, 0.005)
+      keyway.add(slot)
+
+      const brass = new THREE.MeshStandardMaterial({ color: 0xffbe56, roughness: 0.29, metalness: 0.46 })
+      const key = new THREE.Group()
+      key.visible = false
+      lock.add(key)
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.65), brass)
+      shaft.position.z = 0.32
+      key.add(shaft)
+      for (const [z, height] of [[0.08, 0.18], [0.22, 0.13]]) {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.11, height, 0.08), brass)
+        tooth.position.set(0, -height / 2, z)
+        key.add(tooth)
+      }
+      const bow = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.047, 12, 32), brass)
+      bow.position.z = 0.67
+      key.add(bow)
+
+      function animateUnlock(time) {
+        const insert = THREE.MathUtils.smoothstep(time, 0.65, 1.65)
+        const turn = THREE.MathUtils.smoothstep(time, 1.8, 2.25)
+        const lift = THREE.MathUtils.smoothstep(time, 2.18, 2.55)
+        const swing = THREE.MathUtils.smoothstep(time, 2.45, 3.02)
+        const withdraw = THREE.MathUtils.smoothstep(time, 3.05, 3.92)
+        key.visible = time > 0.65 && time < 3.92
+        key.position.set(2.65 * (1 - insert + withdraw), -0.32 - 0.3 * withdraw, 0.27 + 0.65 * (1 - insert + withdraw))
+        key.rotation.set(0, 0.85 * (1 - insert + withdraw), -1.35 * turn * (1 - withdraw))
+        hinge.position.y = 0.42 * lift
+        hinge.rotation.y = 1.16 * swing
+      }
+
       const orbit = new THREE.Group()
       scene.add(orbit)
       const orbitMaterial = new THREE.MeshBasicMaterial({ color: 0x32362d, transparent: true, opacity: 0.28 })
@@ -109,6 +145,7 @@ export default function CyberScene({ paused }) {
       lock.rotation.set(-0.12, -0.38, -0.16)
       const animation = visibleAnimation(host, () => contextAvailable && !pauseRef.current && !reducedMotion.matches, delta => {
         elapsed += delta
+        if (elapsed < 3.92 + delta) animateUnlock(elapsed)
         lock.rotation.y += (-0.38 + pointer.x - lock.rotation.y) * (1 - Math.exp(-2.8 * delta))
         lock.rotation.x += (-0.12 + pointer.y - lock.rotation.x) * (1 - Math.exp(-2.8 * delta))
         lock.position.y = Math.sin(elapsed * 1.2) * 0.08
@@ -131,7 +168,7 @@ export default function CyberScene({ paused }) {
         host.removeEventListener('pointerleave', leave)
         renderer.domElement.removeEventListener('webglcontextlost', contextLost)
         scene.traverse(object => { if (object.geometry) object.geometry.dispose() })
-        ;[green, dark, chrome, orbitMaterial, bitMaterial].forEach(material => material.dispose())
+        ;[green, dark, chrome, brass, orbitMaterial, bitMaterial].forEach(material => material.dispose())
         renderer.dispose()
         renderer.forceContextLoss()
         renderer.domElement.remove()

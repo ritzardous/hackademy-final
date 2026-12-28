@@ -69,3 +69,11 @@
 :global([data-theme="dark"]) .total, :global([data-theme="dark"]) .refresherContainer { background:#13121c; color:var(--ink); }
 :global([data-theme="dark"]) .total div { color:#c0f75b; }
 :global([data-theme="dark"]) .total small { color:var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .playButton { transition: border-color var(--motion-quick), color var(--motion-quick); }
+  .gameCard:focus-visible .playButton { border-color: currentColor; color: var(--violet-text); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gameCard:hover .playButton { border-color: currentColor; color: var(--violet-text); }
+}

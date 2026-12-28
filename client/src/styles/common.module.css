@@ -9,7 +9,7 @@
 :global(button) { cursor: pointer; }
 :global(a) { color: inherit; }
 :global(button:disabled) { cursor: not-allowed; }
-:global(:is(a, button, input):focus-visible) { outline: 3px solid #7755ab; outline-offset: 4px; }
+:global(:is(a, button, input, textarea, select, summary):focus-visible) { outline: 3px solid var(--violet-text); outline-offset: 4px; }
 :global(::selection) { background: var(--purple); color: var(--ink); }
 :global(::-webkit-scrollbar) { width: 8px; }
 :global(::-webkit-scrollbar-track) { background: var(--paper); }

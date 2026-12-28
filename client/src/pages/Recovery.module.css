@@ -103,3 +103,11 @@
 
 .options svg:first-child { color: var(--art-ink, #242129); }
 :global([data-theme="dark"]) .options button[aria-pressed=true] svg:first-child { background: var(--tile); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.actions button:enabled, .routes a) svg:first-child { transition: translate var(--motion-quick) var(--motion-out); }
+  :is(.actions button:enabled, .routes a):focus-visible svg:first-child { translate: 2px 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.actions button:enabled, .routes a):hover svg:first-child { translate: 2px 0; }
+}

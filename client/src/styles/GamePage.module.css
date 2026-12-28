@@ -77,3 +77,13 @@
 :global([data-theme="dark"]) .messageHeader, :global([data-theme="dark"]) .feedbackPanel, :global([data-theme="dark"]) .scoreDisplay { background:#352c49; color:var(--ink); }
 :global([data-theme="dark"]) .feedbackCorrect { background:#304126; }
 :global([data-theme="dark"]) .feedbackIncorrect, :global([data-theme="dark"]) .incorrectOption { background:#583633; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.optionButton, .linkOption) {
+    transition: background-color var(--motion-quick), translate var(--motion-quick) var(--motion-out), border-color var(--motion-quick);
+  }
+  :is(.optionButton, .linkOption):enabled:focus-visible { border-color: var(--violet-text); translate: 0 -2px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.optionButton, .linkOption):enabled:hover { border-color: var(--violet-text); translate: 0 -2px; }
+}

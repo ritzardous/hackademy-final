@@ -50,3 +50,11 @@
 }
 
 .graphContainer { --chart-hover: var(--lavender-tint); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.boostBtn, .loadMoreButton, .retryButton) svg:first-child { transition: translate var(--motion-quick) var(--motion-out); }
+  :is(.boostBtn, .loadMoreButton, .retryButton):focus-visible svg:first-child { translate: 2px 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.boostBtn, .loadMoreButton, .retryButton):hover svg:first-child { translate: 2px 0; }
+}

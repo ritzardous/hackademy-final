@@ -75,3 +75,11 @@
 
 :global([data-theme="dark"]) .articleContent, :global([data-theme="dark"]) .updateBanner { background:var(--surface); }
 :global([data-theme="dark"]) .articleContent p { color:var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .readMoreCta { transition: color var(--motion-quick); }
+  .articleCard:focus-visible .readMoreCta { color: var(--violet-text); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .articleCard:hover .readMoreCta { color: var(--violet-text); }
+}

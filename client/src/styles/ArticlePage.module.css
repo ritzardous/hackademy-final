@@ -72,3 +72,11 @@
 
 :global([data-theme="dark"]) .bentoCard p, :global([data-theme="dark"]) .bentoCard ul, :global([data-theme="dark"]) .randomText, :global([data-theme="dark"]) .contents nav a { color:var(--muted); }
 :global([data-theme="dark"]) .contents nav a:hover, :global([data-theme="dark"]) .contents nav a[aria-current] { color:var(--ink); background:#382e4d; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.readAloudButton, .primaryBtn, .secondaryBtn) svg:first-child { transition: translate var(--motion-quick) var(--motion-out); }
+  :is(.readAloudButton, .primaryBtn, .secondaryBtn):focus-visible svg:first-child { translate: 2px 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.readAloudButton, .primaryBtn, .secondaryBtn):hover svg:first-child { translate: 2px 0; }
+}
