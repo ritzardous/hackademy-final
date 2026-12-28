@@ -189,3 +189,13 @@
 @media (hover: hover) {
   .unlockLock[aria-disabled="false"]:hover > span { background: var(--lime); }
 }
+
+.unlockLock > span { justify-content: center; min-width: 112px; min-height: 32px; }
+.unlockLock[aria-disabled="true"] > span { background: var(--lime-tint); }
+@media (prefers-reduced-motion: no-preference) {
+  .unlockLock > span { transition: background-color var(--motion-quick), translate var(--motion-quick) var(--motion-out); }
+  .unlockLock:focus-visible > span { translate: 0 -2px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .unlockLock[aria-disabled="false"]:hover > span { translate: 0 -2px; }
+}
